@@ -1,7 +1,7 @@
 /* Wohnung in einen Link packen und zurück. Es kommen nur Objektdaten hinein, nie Angaben des Kunden. */
-import {BL} from './rechnen.js?v=0ad73850';
-import {pruefeTermin} from './termin.js?v=0ad73850';
-import {gueltigerTag} from './stand.js?v=0ad73850';
+import {BL} from './rechnen.js?v=32367a46';
+import {pruefeTermin} from './termin.js?v=32367a46';
+import {gueltigerTag} from './stand.js?v=32367a46';
 export const ZAHL = {kp: [20000, 2e7], wf: [5, 2000], miete: [0, 1e5], ga: [0, 80], makler: [0, 10], fertig: [1800, 2100], um: [1, 12], uj: [1800, 2100], notar: [0, 5], mst: [0, 10], tilg: [0, 10]};
 const JANEIN = ['qng', 'ba', 'eh40', 'uauto']; /* uauto: Übergabemonat automatisch eingetragen, noch nicht bestätigt */
 const GANZ = ['fertig', 'um', 'uj'];

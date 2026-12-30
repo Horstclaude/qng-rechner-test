@@ -1,14 +1,14 @@
-import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=0ad73850';
-import {werteAm, heute, datum, standText, alter} from './stand.js?v=0ad73850';
-import {lesePdf, zeigeSeite} from './expose.js?v=0ad73850';
-import {packe, entpacke, ZAHL} from './link.js?v=0ad73850';
-import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=0ad73850';
-import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=0ad73850';
-import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js?v=0ad73850';
-import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=0ad73850';
-import {IMPRESSUM} from './makler.js?v=0ad73850';
-import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=0ad73850';
-import {zeigeIntro} from './intro.js?v=0ad73850';
+import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=32367a46';
+import {werteAm, heute, datum, standText, alter} from './stand.js?v=32367a46';
+import {lesePdf, zeigeSeite} from './expose.js?v=32367a46';
+import {packe, entpacke, ZAHL} from './link.js?v=32367a46';
+import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=32367a46';
+import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=32367a46';
+import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js?v=32367a46';
+import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=32367a46';
+import {IMPRESSUM} from './makler.js?v=32367a46';
+import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=32367a46';
+import {zeigeIntro} from './intro.js?v=32367a46';
 
 const $ = id => document.getElementById(id);
 const pct = n => n.toLocaleString('de-DE', {maximumFractionDigits: 2}) + ' %';
@@ -70,6 +70,7 @@ function zeige(ziel) {
   const k = /^k(\d)$/.exec(ziel), id = k ? 'kunde' : ziel;
   for (const s of document.querySelectorAll('.s')) s.hidden = s.id !== id;
   if (k) { $('kunde').dataset.schritt = k[1]; zeichne(); }
+  if (ziel === 'k2') import('./pdf.js?v=32367a46').then(p => p.lade()).catch(() => {}); /* schon laden, damit das PDF gleich bereit ist */
   if (ziel === 'k3') bereitePdf();
   if (ziel === 'm1') zeichnePrinzip();
   if (ziel === 'm3') zeichneLink();
@@ -459,7 +460,7 @@ let pdfNr = 0;
 async function bereitePdf() {
   const nr = ++pdfNr, k = $('pdf'); k.removeAttribute('href'); $('pdfstatus').textContent = '';
   try {
-    const {alsDatei} = await import('./pdf.js?v=0ad73850'), {adresse, name} = await alsDatei(letztes, MAKLER);
+    const {alsDatei} = await import('./pdf.js?v=32367a46'), {adresse, name} = await alsDatei(letztes, MAKLER);
     if (nr !== pdfNr) { URL.revokeObjectURL(adresse); return; } /* inzwischen anders gerechnet */
     k.href = adresse; k.dataset.name = name;
   } catch (e) { console.error(e); }
@@ -477,7 +478,7 @@ $('pdf').addEventListener('keydown', x => { if (x.key === ' ' || (x.key === 'Ent
 async function schau() {
   const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
   try {
-    const {baue} = await import('./pdf.js?v=0ad73850'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
+    const {baue} = await import('./pdf.js?v=32367a46'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Vorschau vom PDF'); b.replaceChildren(c); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
   } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte speichern Sie das PDF.'; }
 }
@@ -488,14 +489,14 @@ $('schaubild').onclick = x => {
 };
 $('schauzu').onclick = () => $('schau').close();
 $('schaupdf').onclick = async () => {
-  try { await (await import('./pdf.js?v=0ad73850')).sichere(letztes, MAKLER); $('schau').close(); }
+  try { await (await import('./pdf.js?v=32367a46')).sichere(letztes, MAKLER); $('schau').close(); }
   catch (e) { console.error(e); $('schaut').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
 };
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
   const z = $('anlinhalt'); if (z.childElementCount) return;
-  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=0ad73850')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
+  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=32367a46')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
   catch (e) { z.textContent = 'Die Anleitung lässt sich gerade nicht laden.'; }
 }
 

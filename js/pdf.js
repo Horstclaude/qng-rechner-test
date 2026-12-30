@@ -1,11 +1,11 @@
 /* Zeichnet das Ergebnis auf eine A4-Seite. jsPDF wird erst beim Klick geladen. */
-import {werteAm, standText} from './stand.js?v=0ad73850';
-import {monatsHinweis, terminText} from './termin.js?v=0ad73850';
-import {ohneMiete, ohneQng, pruefliste} from './erklaerung.js?v=0ad73850';
+import {werteAm, standText} from './stand.js?v=32367a46';
+import {monatsHinweis, terminText} from './termin.js?v=32367a46';
+import {ohneMiete, ohneQng, pruefliste} from './erklaerung.js?v=32367a46';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const vz = n => (n > 0.5 ? '+' : n < -0.5 ? '−' : '') + eur(Math.abs(n));
 let bereit;
-function lade() {
+export function lade() {
   return bereit ??= (async () => {
     if (!window.jspdf) await new Promise((ja, nein) => { const s = document.createElement('script'); s.src = new URL('../vendor/jspdf.umd.min.js', import.meta.url).href; s.onload = ja; s.onerror = nein; document.head.append(s); });
     return Promise.all([400, 600, 700].map(async w => {

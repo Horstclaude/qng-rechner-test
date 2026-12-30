@@ -1,7 +1,7 @@
 /* Texte, die von der Wohnung abhängen: was QNG ist, welche Förderungen es gibt, worauf es ankommt.
    Bewusst einfach und ohne Paragrafen. */
-import {GRENZE_QM, linearSatz} from './rechnen.js?v=0ad73850';
-import {terminText} from './termin.js?v=0ad73850';
+import {GRENZE_QM, linearSatz} from './rechnen.js?v=32367a46';
+import {terminText} from './termin.js?v=32367a46';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const pct = n => n.toLocaleString('de-DE') + ' %';
 
