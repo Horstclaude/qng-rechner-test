@@ -76,9 +76,12 @@ export async function baue({o, v, e, land}, M) {
   return d;
 }
 
-export async function sichere(x, M) {
+export async function alsDatei(x, M) {
   const d = await baue(x, M), name = 'Steuervorteil ' + x.o.name.replace(/[^\p{L}\p{N} .-]/gu, '').trim() + '.pdf';
-  const f = new File([d.output('blob')], name, {type: 'application/pdf'}), fertig = {adresse: URL.createObjectURL(f), name};
+  const f = new File([d.output('blob')], name, {type: 'application/pdf'}); return {f, adresse: URL.createObjectURL(f), name};
+}
+export async function sichere(x, M) {
+  const {f, ...fertig} = await alsDatei(x, M), {name} = fertig;
   /* Am Handy das Teilen-Menü öffnen, sonst herunterladen */
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [f]})) {
     try { await navigator.share({files: [f]}); return fertig; } catch (e) { if (e.name === 'AbortError') return fertig; }

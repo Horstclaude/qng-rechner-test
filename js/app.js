@@ -452,34 +452,41 @@ for (const t of ['dragover', 'drop']) window.addEventListener(t, x => { if (x.da
 $('vonhand').onclick = () => { if (gesperrt()) return; umQuelle = 'auto'; melde(); oeffne(ANNAHMEN, true); };
 $('beispiel').onclick = () => { if (gesperrt()) return; umQuelle = 'hand'; melde('melde', 'Beispielobjekt', ['Das sind Musterzahlen, kein echtes Angebot.']); oeffne({...ANNAHMEN, ...BEISPIEL}); };
 $('leeren').onclick = () => { begonnen = false; umQuelle = 'auto'; melde(); setze(ANNAHMEN); geh('m1'); };
-/* Ergebnis als PDF. Danach bleibt ein Link stehen, falls der Browser nichts von selbst lädt. */
-let pdfadresse;
+/* Ergebnis als PDF. Es öffnet sich groß in einem eigenen Tab, mit Zoom, Drucken und Speichern vom Browser.
+   Kann der Browser PDFs nicht selbst zeigen oder sperrt er den Tab, kommt die eigene Vorschau. */
 async function pdf() {
+  const tab = navigator.pdfViewerEnabled === false ? null : window.open('', '_blank'); /* sofort beim Tippen, sonst sperrt der Browser */
+  if (!tab) return schau();
+  try { tab.document.title = 'PDF wird erstellt …'; tab.document.body.textContent = 'PDF wird erstellt …'; } catch { /* nur Beiwerk */ }
   const s = $('pdfstatus'), knoepfe = ['pdf', 'pdf2'].map($).filter(Boolean);
   knoepfe.forEach(b => { b.disabled = true; }); s.textContent = 'PDF wird erstellt …';
   try {
-    const {sichere} = await import('./pdf.js'), {adresse, name} = await sichere(letztes, MAKLER);
-    if (pdfadresse) URL.revokeObjectURL(pdfadresse); pdfadresse = adresse;
-    const a = document.createElement('a'); a.href = adresse; a.download = name; a.className = 'link'; a.textContent = 'Noch einmal herunterladen';
-    s.replaceChildren('Das PDF ist fertig. ', a);
-  } catch (e) { console.error(e); s.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
-  s.scrollIntoView({block: 'center'}); knoepfe.forEach(b => { b.disabled = false; });
+    const {alsDatei} = await import('./pdf.js'), {adresse, name} = await alsDatei(letztes, MAKLER);
+    tab.location.replace(adresse);
+    const a = document.createElement('a'); a.href = adresse; a.download = name; a.className = 'link'; a.textContent = 'Als Datei speichern';
+    s.replaceChildren('Das PDF ist in einem neuen Tab geöffnet. ', a);
+  } catch (e) { console.error(e); tab.close(); s.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
+  knoepfe.forEach(b => { b.disabled = false; });
 }
 $('pdf').onclick = pdf;
-/* PDF anschauen: dieselbe Seite wie beim Herunterladen, gleich hier. Antippen vergrößert. */
-$('pdfan').onclick = async () => {
+/* PDF anschauen: dieselbe Seite, gleich hier. Antippen vergrößert. */
+async function schau() {
   const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
   try {
     const {baue} = await import('./pdf.js'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Vorschau vom PDF'); b.replaceChildren(c); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
-  } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte laden Sie das PDF herunter.'; }
-};
+  } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte speichern Sie das PDF.'; }
+}
+$('pdfan').onclick = schau;
 $('schaubild').onclick = x => {
   const b = $('schaubild'), r = b.getBoundingClientRect(), px = (x.clientX - r.left) / r.width, py = (x.clientY - r.top + b.scrollTop) / b.scrollHeight;
   if (b.classList.toggle('gross')) b.scrollTo(px * b.scrollWidth - r.width / 2, py * b.scrollHeight - r.height / 2);
 };
 $('schauzu').onclick = () => $('schau').close();
-$('schaupdf').onclick = () => { $('schau').close(); pdf(); };
+$('schaupdf').onclick = async () => {
+  try { await (await import('./pdf.js')).sichere(letztes, MAKLER); $('schau').close(); }
+  catch (e) { console.error(e); $('schaut').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
+};
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
