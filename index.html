@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="So viel Steuern spart eine neue Mietwohnung mit QNG-Siegel.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>QNG-Steuerrechner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231e2a78'/%3E%3Cpath d='M7 25V14l9-7 9 7v11z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="entwurf" id="entwurf" hidden>Entwurf: Angaben noch nicht bestätigt</p>
+
+<!-- ===== Makler, Schritt 1: Start mit kurzer Einleitung ===== -->
+<section class="s" id="m1" hidden>
+  <header class="kopf">
+    <div class="wer"><div>QNG-Steuerrechner<span>für <span data-m="name"></span></span></div><button type="button" class="nav" data-zu="anl">Anleitung</button></div>
+    <h1 tabindex="-1">Zeigen Sie Ihren Kunden, was die Wohnung an Steuern spart.</h1>
+  </header>
+  <div class="inhalt">
+    <section class="teil"><h2 class="linie">So funktioniert das Prinzip</h2><ol class="prinzip" id="prinzipm"></ol><p class="mut" id="prinzipmt"></p><details><summary>Was kommt in die Rechnung?</summary><dl class="rein"><dt>Von Ihnen</dt><dd>Kaufpreis, Wohnfläche, Miete, Bundesland, Übergabe, Anteil des Grundstücks und QNG-Siegel</dd><dt>Von Ihrem Kunden</dt><dd>Einkommen, ledig oder verheiratet, eigenes Geld</dd><dt>Kennt der Rechner schon</dt><dd>Steuertarif, Grunderwerbsteuer, Zinsen von Bank und KfW</dd></dl></details></section>
+    <section class="teil"><h2 class="linie">In drei Schritten zum Link</h2>
+    <ol class="schritte">
+      <li><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M8 4h14l7 7v23H8zM22 4v7h7M13 25v-6l5.5-4.5L24 19v6zM17 25v-4h3v4M13 29.5h11"/></svg><div><b>Exposé auswählen</b>Preis, Fläche und Miete werden ausgelesen. Die Datei bleibt auf Ihrem Gerät.</div></li>
+      <li><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M7 6h24v26H7zM12 14l2 2 3.5-4M12 23.5l2 2 3.5-4M21 14.5h6M21 24h6"/></svg><div><b>Kurz prüfen</b>Sie ergänzen nur, was im Exposé fehlt.</div></li>
+      <li><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6.5 4h12A2.5 2.5 0 0 1 21 6.5v25a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 4 31.5v-25A2.5 2.5 0 0 1 6.5 4M10 30h5M18 17h16M28.5 11.5L34 17l-5.5 5.5"/></svg><div><b>Link schicken</b>Zum Beispiel per WhatsApp. Ihr Kunde rechnet mit seinen eigenen Zahlen.</div></li>
+    </ol></section>
+    <div class="info" id="melde1" role="status" hidden></div>
+    <div class="fuss">
+      <input type="file" id="datei" accept="application/pdf,.pdf"><label for="datei" class="btn" id="dateibtn">Exposé auswählen</label>
+      <p class="mut maus">Sie können das PDF auch in dieses Fenster ziehen.</p>
+      <button type="button" class="link" id="vonhand">Von Hand eintragen</button>
+    </div>
+  </div>
+  <div class="fz"><div><span>QNG-Steuerrechner</span><span data-stand></span></div>Unverbindliche Beispielrechnung, keine Steuerberatung. <button type="button" class="link klein" data-imp>Impressum und Datenschutz</button></div>
+</section>
+
+<!-- ===== Makler, Schritt 2: prüfen und ergänzen ===== -->
+<section class="s" id="m2" hidden>
+  <header class="kopf">
+    <div class="wer"><button type="button" class="nav" data-zurueck="m1">Zurück</button></div>
+    <h1 id="m2h" tabindex="-1"></h1>
+    <p class="unter" id="m2u"></p>
+  </header>
+  <div class="inhalt">
+    <form id="objekt" autocomplete="off">
+      <div class="info" id="melde" role="status" hidden></div>
+      <div class="f" data-k="name"><label for="name">Bezeichnung</label><input id="name" maxlength="60" placeholder="Wohnung in Düsseldorf"></div>
+      <div class="f" data-k="kp"><label for="kp">Kaufpreis</label><div class="unit"><input id="kp" inputmode="decimal"><i>€</i></div></div>
+      <div class="f" data-k="wf"><label for="wf">Wohnfläche</label><div class="unit"><input id="wf" inputmode="decimal"><i>m²</i></div></div>
+      <div class="f" data-k="miete"><label for="miete">Kaltmiete pro Monat</label><div class="unit"><input id="miete" inputmode="decimal"><i>€</i></div></div>
+      <div class="f" data-k="bl"><label for="bl">Bundesland</label><select id="bl"></select></div>
+      <div class="f" data-k="makler"><label for="maklerp">Käuferprovision</label><div class="unit"><input id="maklerp" inputmode="decimal"><i>%</i></div></div>
+      <div class="f" data-k="fertig"><label for="fertig">Jahr der Fertigstellung</label><input id="fertig" inputmode="numeric" maxlength="4" aria-describedby="fertighint"><div class="schieb"><input type="range" id="fertigr" step="1" aria-label="Jahr der Fertigstellung"><p class="grenzen" id="fertigg" aria-hidden="true"></p></div><p class="mut" id="fertighint">In diesem Jahr muss die Wohnung auch übergeben werden. Sonst gibt es die QNG-Vorteile nicht.</p></div>
+      <div class="f" data-k="um"><label for="um">Übergabe an den Käufer</label><div class="paar"><select id="um" aria-label="Monat der Übergabe" aria-describedby="umhint"></select><input id="uj" inputmode="numeric" maxlength="4" aria-label="Jahr der Übergabe" aria-describedby="umhint"></div><div class="schieb"><input type="range" id="umr" step="1" aria-label="Übergabe an den Käufer, Monat und Jahr"><p class="grenzen" id="umg" aria-hidden="true"></p></div><p class="mut" id="umhint"></p><button type="button" class="btn zwei klein" id="umok" hidden>Monat stimmt</button></div>
+      <div class="f gross" data-k="qng"><span class="lab" id="lqng">Hat die Wohnung das <span class="fest">QNG-Siegel?</span></span><div class="wahl" role="radiogroup" aria-labelledby="lqng"><label><input type="radio" name="qng" value="1"><span>Ja</span></label><label><input type="radio" name="qng" value="0"><span>Nein</span></label></div></div>
+      <div class="f gross" data-k="eh40" id="feh40" hidden><span class="lab" id="leh40">Ist es ein Effizienzhaus 40?</span><div class="wahl" role="radiogroup" aria-labelledby="leh40"><label><input type="radio" name="eh40" value="1"><span>Ja</span></label><label><input type="radio" name="eh40" value="0"><span>Nein</span></label></div><p class="mut">Ohne Siegel gibt es den KfW-Kredit nur für ein Effizienzhaus 40. Beim Bauträger erfragen.</p></div>
+      <div class="f gross" data-k="ba"><span class="lab" id="lba">Bauantrag ab 2023 gestellt?</span><div class="wahl" role="radiogroup" aria-labelledby="lba"><label><input type="radio" name="ba" value="1"><span>Ja</span></label><label><input type="radio" name="ba" value="0"><span>Nein</span></label></div></div>
+      <div class="f frage" data-k="ga"><label for="ga">Anteil des Grundstücks</label><div class="unit"><input id="ga" inputmode="decimal" aria-describedby="gahint"><i>%</i></div><p class="mut" id="gahint">Beim Bauträger erfragen. Auf den Boden gibt es keine Abschreibung.</p></div>
+      <div id="dabei" hidden><h2 class="linie">Das ist schon da</h2><dl class="daten" id="dabeiliste"></dl><button type="button" class="link links" id="aendern">Angaben ändern</button></div>
+      <details id="annahmenfelder"><summary>Weitere Annahmen</summary>
+        <p class="mut">Mit üblichen Werten gefüllt. Sie können sie ändern.</p>
+        <div class="f" data-k="notar"><label for="notar">Notar und Grundbuch</label><div class="unit"><input id="notar" inputmode="decimal"><i>%</i></div></div>
+        <div class="f" data-k="mst"><label for="mst">Mietsteigerung pro Jahr</label><div class="unit"><input id="mst" inputmode="decimal"><i>%</i></div></div>
+        <div class="f" data-k="tilg"><label for="tilg">Tilgung am Anfang</label><div class="unit"><input id="tilg" inputmode="decimal"><i>%</i></div></div>
+      </details>
+    </form>
+    <div class="fuss"><p class="fehlt" id="fehlt" role="status"></p><button type="button" class="btn" id="weiter">Link erstellen</button></div>
+  </div>
+</section>
+
+<!-- ===== Makler, Schritt 3: Link teilen ===== -->
+<section class="s" id="m3" hidden>
+  <header class="kopf">
+    <div class="wer"><button type="button" class="nav" data-zurueck="m2">Zurück</button></div>
+    <h1 tabindex="-1">Der Link ist fertig.</h1>
+    <p class="unter">So sieht ihn Ihr Kunde.</p>
+  </header>
+  <div class="inhalt">
+    <figure class="mini"><div class="blatt" aria-hidden="true"><p id="minil"></p><p class="zahl" id="miniz"></p><div class="ring" id="minib"></div></div><figcaption class="mut" id="minit"></figcaption></figure>
+    <p class="info">Der Link rechnet immer mit den Zinsen und Steuerwerten von heute, <span id="m3tag"></span>. Persönliche Daten Ihres Kunden stehen nicht darin.</p>
+    <div class="info" id="achtung" hidden></div>
+    <div class="fuss">
+      <button type="button" class="btn" id="teilen">Link teilen</button>
+      <div class="nebeneinander" id="wege" hidden><a class="btn zwei" id="wegwa" target="_blank" rel="noopener">WhatsApp</a><a class="btn zwei" id="wegmail">E-Mail</a></div>
+      <div class="nebeneinander"><button type="button" class="btn zwei" id="kopieren">Link kopieren</button><button type="button" class="btn zwei" id="ansicht">Als Kunde ansehen</button></div>
+      <input id="linkfeld" readonly hidden aria-label="Kundenlink">
+      <button type="button" class="link" id="leeren">Neue Wohnung</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Anleitung, der Text kommt aus anleitung.html ===== -->
+<section class="s" id="anl" hidden>
+  <header class="kopf"><div class="wer"><button type="button" class="nav" data-zurueck="m1">Zurück</button></div><h1 tabindex="-1">Anleitung</h1><p class="unter">Alles auf einen Blick</p></header>
+  <div class="inhalt"><button type="button" class="btn zwei" id="beispiel">Beispiel ansehen</button><div class="anl" id="anlinhalt"></div></div>
+</section>
+
+<!-- ===== Kaputter oder unpassender Link ===== -->
+<section class="s" id="halt" hidden><header class="kopf"><div class="wer"><div><span data-m="name" class="fett"></span><span data-m="beruf"></span></div></div><h1 id="halth" tabindex="-1"></h1><p class="unter" id="haltt" role="alert"></p></header><div class="inhalt"><div class="ansprech"></div></div></section>
+
+<!-- ===== Kunde: 1 Einleitung, 2 Angaben, 3 Ergebnis ===== -->
+<section class="s" id="kunde" data-schritt="1" hidden>
+  <header class="kopf">
+    <div class="wer"><div class="mitfoto"><img id="foto" alt="" hidden><div><span data-m="name" class="fett"></span><span data-m="beruf"></span></div></div><div class="rechts"><span class="k s1" id="wo">Anleitung</span><button type="button" class="nav" id="zumlink" hidden>Zurück zum Link</button></div></div>
+    <h1 class="k s1" id="k1h" tabindex="-1"></h1><p class="unter k s1" id="k1u"></p>
+    <h1 class="nurvorlesen k s2" tabindex="-1">Ihre Angaben</h1><h1 class="nurvorlesen k s3" tabindex="-1">Ihr Ergebnis</h1>
+    <div class="klebt k s2 s3"><div class="wahl" role="radiogroup" aria-label="Zeitraum"><label><input type="radio" name="zeit" value="1" checked><span>1 Jahr</span></label><label><input type="radio" name="zeit" value="5"><span>5 Jahre</span></label><label><input type="radio" name="zeit" value="10"><span>10 Jahre</span></label></div></div>
+    <div class="ersparnis k s2 s3" aria-live="polite"><p id="hl"></p><p class="zahl" id="hz"></p><p id="hs" class="mut"></p></div>
+    <div class="ring k s2 s3" id="ring"></div>
+  </header>
+  <div class="inhalt">
+    <div class="info k s1 s3" id="statushinweis" hidden></div>
+    <section class="teil k s1"><h2 class="linie">Was ist QNG?</h2><div id="qngk"></div></section>
+    <section class="teil k s1"><h2 class="linie">Das bringt es Ihnen</h2><ul class="punkte" id="vorteilek"></ul><p class="info" id="achtungk" hidden></p></section>
+    <section class="teil k s1"><h2 class="linie">So funktioniert der Rechner</h2><ol class="prinzip" id="schrittek"></ol></section>
+    <section class="teil k s1"><h2 class="linie">Ihre Wohnung</h2><dl class="daten" id="objektzeile"></dl><div>
+      <details><summary>Ein Beispiel mit Zahlen</summary><div><ol class="prinzip" id="prinzipk"></ol><p class="mut" id="prinzipkt"></p></div></details>
+      <details><summary>Was kommt in die Rechnung?</summary><dl class="rein"><dt>Von Ihrem Ansprechpartner</dt><dd>Kaufpreis, Wohnfläche, Miete, Bundesland, Übergabe, Anteil des Grundstücks und QNG-Siegel</dd><dt>Von Ihnen</dt><dd>Einkommen, ledig oder verheiratet, eigenes Geld</dd><dt>Kennt der Rechner schon</dt><dd>Steuertarif, Grunderwerbsteuer, Zinsen von Bank und KfW</dd></dl></details></div></section>
+    <div class="fuss k s1"><button type="button" class="btn" data-zu="k2">Jetzt ausrechnen</button></div>
+
+    <form id="angaben" class="k s2" autocomplete="off">
+      <div class="reg"><div class="z"><label for="zve">Zu versteuerndes Einkommen</label><div class="unit"><input id="zve" inputmode="decimal" aria-describedby="zvehint"><i>€</i></div></div><input type="range" id="zver" min="20000" max="250000" step="1000" aria-label="Einkommen einstellen"><div class="grenzen" aria-hidden="true"><span>20.000 €</span><span>250.000 €</span></div><p class="mut" id="zvehint">Beispielwert, bitte anpassen. Steht in Ihrem Steuerbescheid.</p></div>
+      <div class="reg"><div class="wahl" role="radiogroup" aria-label="Familienstand"><label><input type="radio" name="verh" value="0" checked><span>Ledig</span></label><label><input type="radio" name="verh" value="1"><span>Verheiratet</span></label></div><p class="mut" id="verhhint" hidden>Bitte das gemeinsame Einkommen einstellen.</p></div>
+      <div class="reg"><div class="z"><label for="ek">Eigenes Geld</label><div class="unit"><input id="ek" inputmode="decimal" aria-describedby="ekh"><i>%</i></div></div><input type="range" id="ekr" min="0" max="50" step="1" aria-label="Eigenes Geld einstellen"><div class="grenzen" aria-hidden="true"><span>0 %</span><span>50 %</span></div><p class="mut" id="ekh"></p></div>
+    </form>
+    <div class="fuss k s2"><button type="button" class="btn" data-zu="k3">Ergebnis ansehen</button></div>
+
+    <div class="info k s3" id="monatshinweis" hidden></div>
+    <section class="teil k s3"><h2 class="linie" id="steuerh"></h2><dl class="daten" id="steuerzeilen"></dl></section>
+    <section class="teil k s3"><h2 class="linie">Jahr für Jahr</h2><p>So wächst Ihre Steuerersparnis, in Euro.</p><div class="linie10" id="linie" role="slider" tabindex="0" aria-label="Jahr auswählen" aria-valuemin="1" aria-valuemax="10"></div><p class="mut" id="jlead"></p>
+      <details><summary>Alle Zahlen als Tabelle</summary><div class="scroll" tabindex="0"><table id="tab"></table></div><p class="mut">Überschuss = Miete und Steuerersparnis minus Rate. Ein Minus zahlen Sie dazu. Verwaltung und Reparaturen sind nicht eingerechnet.</p></details></section>
+    <section class="teil k s3" id="vergleich"><h2 class="linie" id="vh"></h2><div class="paarb" id="vgl"></div><p class="mut" id="vtext"></p></section>
+    <section class="teil k s3"><h2 class="linie">Darauf kommt es an</h2><ul class="haken" id="chk"></ul></section>
+    <section class="teil k s3"><h2 class="linie">QNG einfach erklärt</h2><div>
+      <details><summary>Was ist QNG?</summary><p>Das „Qualitätssiegel Nachhaltiges Gebäude“ des Bundes. Es zeigt, dass ein Neubau wenig Energie braucht und nachhaltig gebaut ist.</p></details>
+      <details><summary>Warum spart es Steuern?</summary><p>Vermieter dürfen jedes Jahr einen Teil der Gebäudekosten abschreiben. Mit Siegel kommt vier Jahre lang eine Sonderabschreibung von je 5 % dazu.</p></details>
+      <details><summary>Was bringt die KfW?</summary><p>Mit Siegel gibt es bis zu 150.000 € günstigen Kredit je Wohnung. Das ist kein Zuschuss, Sie zahlen ihn zurück. Der Antrag muss vor dem Kaufvertrag gestellt werden.</p></details>
+      <details><summary>Was muss ich beachten?</summary><p>Sie müssen die Wohnung mindestens 10 Jahre vermieten. Sonst wird die Sonderabschreibung rückwirkend gestrichen. Nach vier Jahren sinkt die Ersparnis.</p></details>
+      <details><summary>So wurde gerechnet</summary><div id="annahmen"></div></details></div>
+      <button type="button" class="btn zwei" id="pdf">Ergebnis als PDF herunterladen</button><p class="mut" id="pdfstatus" role="status"></p></section>
+    <div class="ansprech k s3"></div>
+    <div class="fz k s1 s3"><div><span>QNG-Steuerrechner</span><span data-stand></span></div>Unverbindliche Beispielrechnung. Sie ersetzt keine Steuer- oder Finanzierungsberatung. Über die Voraussetzungen entscheidet das Finanzamt. <button type="button" class="link klein" data-imp>Impressum und Datenschutz</button></div>
+  </div>
+  <div class="daumen k s3"><button type="button" class="btn zwei" data-zu="k2">Meine Angaben</button><span id="haupttat"></span></div>
+</section>
+
+<dialog id="imp" aria-labelledby="imph"><h2 id="imph" class="linie">Impressum</h2><div id="impinhalt"></div>
+  <h2 class="linie">Datenschutz</h2><p>Der Rechner läuft in Ihrem Browser. Einkommen, eigenes Geld und Exposés werden nicht übertragen und nicht gespeichert. Es gibt keine Cookies und keine Statistik. Beim Aufruf verarbeitet der Hosting-Anbieter technisch nötige Daten wie Ihre IP-Adresse, damit die Seite angezeigt wird.</p><p>Die Daten der Wohnung stehen im Link. Wer den Link hat, kann sie sehen.</p>
+  <form method="dialog"><button class="btn">Schließen</button></form></dialog>
+<noscript><p class="inhalt">Bitte JavaScript einschalten, damit der Rechner funktioniert.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body></html>

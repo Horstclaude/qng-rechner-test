@@ -1,0 +1,112 @@
+/* Look: weiß, ein Dunkelblau, dünne Linien, eckig. Regeln: Dunkelblau heißt „bleibt bei Ihnen“ oder „hier tippen“.
+   Handy zuerst, ab 900 px zwei Spalten. */
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fonts/figtree-700.woff2) format("woff2")}
+:root{color-scheme:light;--blau:#1e2a78;--text:#000;--mut:#454a5e;--hell:#edf1f7;--zeile:#dde3ee;--balken:#b4bfd9;--fehler:#b3261e;--rand:20px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--text);font:17px/1.55 Figtree,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+h1,h2,h3{color:var(--blau);text-wrap:balance}h1{font-size:30px;line-height:1.28;font-weight:700;overflow-wrap:break-word}h1:focus{outline:0}h2{font-size:21px;line-height:1.3;font-weight:600}h3{font-size:17px;font-weight:700}
+button,input,select{font:inherit;color:inherit}button,summary,label{touch-action:manipulation}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--balken);outline-offset:2px}
+.linie{border-bottom:1px solid var(--blau);padding-bottom:9px}.mut{color:var(--mut);font-size:15px;line-height:1.5}.fett{font-weight:700}.fest{white-space:nowrap}
+.nurvorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.entwurf{background:var(--hell);color:var(--blau);text-align:center;font-size:14px;font-weight:600;padding:5px 16px}
+
+/* Bildschirm = Kopf + Inhalt, der Hauptknopf klebt unten am Daumen */
+.s{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.kopf{background:#fff;color:var(--blau);padding:14px var(--rand) 20px;overflow:hidden}
+.wer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--blau);padding-bottom:10px;min-height:55px;font-size:15px;line-height:1.3;font-weight:700}
+.wer span{font-weight:400}.wer div>span{display:block}.wer span span{display:inline}.wer .fett{font-weight:700}.mitfoto{display:flex;gap:12px;align-items:center}.mitfoto img{width:44px;height:44px;object-fit:cover}
+.nav{flex:none;font-weight:400;background:none;border:0;padding:0;min-height:44px;color:var(--blau)}
+.kopf h1:not(.nurvorlesen){margin-top:26px}.unter{font-size:19px;font-weight:600;line-height:1.35;margin-top:10px;color:var(--blau);overflow-wrap:anywhere}
+.inhalt{flex:1;padding:18px var(--rand) 24px;display:flex;flex-direction:column;gap:26px}
+.fuss{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:0;z-index:2;padding:14px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#fff0,#fff 14px)}
+.nebeneinander{display:grid;grid-template-columns:1fr 1fr;gap:10px}.maus{display:none}
+.nach{margin-top:10px}
+
+/* Knöpfe */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:6px 14px;border:1px solid var(--blau);border-radius:0;background:var(--blau);color:#fff;font-weight:600;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer}
+.btn:active{opacity:.85}.btn.zwei{background:#fff;color:var(--blau)}.btn.klein{min-height:46px;width:auto;justify-self:start;padding-inline:20px}.btn[aria-disabled=true]{background:var(--hell);border-color:var(--hell);color:var(--mut)}.btn:disabled{opacity:.6}
+.link{background:none;border:0;min-height:44px;padding:0;color:var(--blau);text-decoration:underline;text-underline-offset:4px}.link.links{text-align:left}.link.klein{min-height:0;padding:6px 0;line-height:1.2;font-size:inherit}a{color:var(--blau)}
+#datei{position:absolute;opacity:0;width:1px;height:1px}#datei:focus-visible+.btn{outline:3px solid var(--balken);outline-offset:2px}
+
+/* Bausteine */
+.info{background:var(--hell);padding:14px 16px;font-size:15px;line-height:1.5}.info b{color:var(--blau)}.info p+p{margin-top:6px}
+.daten{display:grid;grid-template-columns:auto 1fr;column-gap:0}.daten>*{padding:9px 0;border-bottom:1px solid var(--zeile)}.daten dt{padding-right:16px}.daten dd{text-align:right;overflow-wrap:anywhere}.daten .fett{color:var(--blau)}
+.schritte{list-style:none;display:grid;gap:16px}.schritte li{display:grid;grid-template-columns:38px 1fr;gap:16px;font-size:15px;line-height:26px}.schritte svg{width:38px;height:38px;margin-top:2px;fill:none;stroke:var(--blau);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.schritte b{display:block;color:var(--blau);font-size:17px}
+.wahl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--blau)}.wahl label{position:relative;cursor:pointer}.wahl input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}.wahl span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;color:var(--blau);font-weight:600}.wahl label+label{border-left:1px solid var(--blau)}
+.wahl input:checked+span{background:var(--blau);color:#fff}.wahl input:focus-visible+span{outline:3px solid var(--balken);outline-offset:2px}
+details{border-bottom:1px solid var(--zeile)}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;color:var(--blau);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--blau);border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg)}details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+details>:last-child{margin-bottom:16px}details ol{padding-left:22px}details li,#annahmen p{margin-bottom:7px}
+.fz{font-size:13px;line-height:1.45}.fz div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;color:var(--blau);font-weight:700;border-bottom:1px solid var(--blau);padding-bottom:5px;margin-bottom:7px}
+
+/* Eingaben: links Name, rechts Wert mit einer Linie darunter */
+#objekt{display:grid;gap:18px}.f{display:grid;grid-template-columns:1fr minmax(128px,46%);gap:4px 16px;align-items:end}.f>label,.f>.lab{padding-bottom:7px;line-height:1.35}.f .mut,.f .btn,.f .schieb,.f.gross>*{grid-column:1/-1}
+.f.frage>label{font-size:21px;font-weight:600;line-height:1.3;color:var(--blau)}.f.gross{gap:8px}.f.gross .lab{font-size:21px;font-weight:600;line-height:1.3;color:var(--blau);padding:0}
+.f input:not([type=radio],[type=range]),.f select,#linkfeld{width:100%;height:44px;border:0;border-bottom:1px solid var(--blau);border-radius:0;background:#fff;text-align:right;padding:0;font-size:18px;font-weight:600;color:var(--blau);-webkit-appearance:none;appearance:none}
+.f select{text-align:right;text-align-last:right;padding-right:18px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231e2a78' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right center}
+.f[data-k=name],.f[data-k=bl]{grid-template-columns:auto 1fr}.f[data-k=um]{grid-template-columns:1fr}.f[data-k=um]>label{padding:0}.paar{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+.unit{display:flex;align-items:center}.unit input{min-width:0}.unit i{flex:none;font-style:normal;padding-left:6px;height:44px;display:flex;align-items:center;border-bottom:1px solid var(--blau);color:var(--blau)}::placeholder{color:#7d839b;font-weight:400;opacity:1}
+.f.da{display:none}.f.fehlt>label::after{content:"fehlt noch";display:block;font-size:14px;font-weight:600;color:var(--blau)}.f.falsch>label::after{content:"bitte prüfen";display:block;font-size:14px;font-weight:600;color:var(--fehler)}.f.falsch input{color:var(--fehler);border-color:var(--fehler)}
+.fehlt#fehlt{font-size:14px;line-height:1.4;color:var(--mut);background:#fff}#fehlt b{color:var(--blau)}#fehlt .rot{color:var(--fehler)}#annahmenfelder .f{margin-top:14px}#linkfeld{font-size:16px;font-weight:400;text-align:left}
+
+/* Die wichtigste Zahl bleibt ruhig: kleiner als die Überschrift */
+.zahl{font-size:26px;font-weight:600;line-height:1.2;white-space:nowrap;margin:2px 0 4px;color:var(--blau)}.mini .zahl{font-size:22px;margin-bottom:10px}
+/* Der Ring ist die ganze Steuer, der dunkle Teil bleibt beim Kunden */
+.ring{display:grid;grid-template-columns:128px 1fr;gap:22px;align-items:center}.ring svg{display:block;width:100%}.ring text{font-size:20px;font-weight:600;fill:var(--blau)}
+.teile{display:grid;gap:12px;font-size:15px;line-height:1.35;color:var(--text)}.teile i{display:inline-block;width:10px;height:10px;margin-right:9px;background:var(--balken)}.teile .an{background:var(--blau)}.teile b{display:block;margin-left:19px;font-size:18px;font-weight:600;color:var(--blau)}
+.mini .ring{grid-template-columns:1fr;gap:10px}.mini .ring svg{width:104px;margin:auto}.mini .teile{gap:4px;font-size:13px}.mini .teile p{display:flex;align-items:center}.mini .teile b{margin-left:auto;font-size:14px}
+
+/* Kunde: immer nur ein Schritt sichtbar */
+#kunde[data-schritt="1"] .k:not(.s1),#kunde[data-schritt="2"] .k:not(.s2),#kunde[data-schritt="3"] .k:not(.s3){display:none!important}
+#kunde[data-schritt="2"] .kopf{position:sticky;top:0;z-index:3;padding-bottom:16px;border-bottom:1px solid var(--blau)}#kunde[data-schritt="2"] .wer{display:none}
+.klebt .wahl span{padding:0 4px;white-space:nowrap}#kunde[data-schritt="2"] .klebt{margin-bottom:12px}#kunde[data-schritt="2"] .ring{grid-template-columns:86px 1fr;margin-top:8px}#kunde[data-schritt="2"] .teile{gap:4px}#kunde[data-schritt="2"] .teile b{font-size:17px}
+/* Im Ergebnis klebt nur die Auswahl 1, 5, 10 Jahre oben. Dafür löst sich der Kopf in seine Teile auf. */
+#kunde[data-schritt="3"] .kopf{display:contents}#kunde[data-schritt="3"] .kopf>*{margin-inline:var(--rand)}#kunde[data-schritt="3"] .wer{margin-top:14px}#kunde[data-schritt="3"] .ersparnis{color:var(--blau);margin-top:8px}#kunde[data-schritt="3"] .ring{margin-top:12px}
+#kunde[data-schritt="3"] .klebt{position:sticky;top:0;z-index:3;margin-inline:0;padding:14px var(--rand) 12px;background:#fff}#kunde[data-schritt="3"]>.inhalt{padding-top:30px}
+
+/* Das Prinzip: vier Schritte an einer Linie */
+.prinzip{list-style:none;counter-reset:p}.prinzip li{counter-increment:p;position:relative;padding:0 0 16px 42px;font-size:16px;line-height:1.5}.prinzip li:last-child{padding-bottom:0}.prinzip b{display:block;font-size:17px;color:var(--blau)}
+.prinzip li::before{content:counter(p);position:absolute;left:0;top:1px;width:26px;height:26px;border:1px solid var(--blau);font-size:15px;line-height:24px;text-align:center;font-weight:600;color:var(--blau)}.prinzip li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:27px;bottom:-1px;width:1px;background:var(--balken)}
+#qngk{display:grid;gap:8px;font-size:16px;line-height:1.5}.punkte{list-style:none;display:grid;gap:12px;font-size:16px;line-height:1.5}.punkte li{position:relative;padding-left:22px}.punkte li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;background:var(--blau)}.punkte b{display:block;font-size:17px;color:var(--blau)}.rechts{text-align:right;flex:none}.rechts #wo{color:var(--blau)}#pdfstatus:empty{display:none}
+.rein{font-size:16px;line-height:1.45}.rein dt{font-weight:700;color:var(--blau)}.rein dd+dt{margin-top:10px}
+
+/* Regler: schieben oder genau eintippen */
+#angaben{display:grid;gap:24px}.reg{display:grid;gap:4px}.reg .z{display:flex;justify-content:space-between;align-items:center;gap:12px}.reg label:not(.wahl label){font-weight:700;color:var(--blau);line-height:1.35}
+.reg .unit{flex:none;width:136px;height:46px;padding:0 12px;border:1px solid var(--blau)}.reg .unit:focus-within{outline:3px solid var(--balken);outline-offset:1px}.reg .unit input{width:100%;height:100%;padding:0;border:0;outline:0;background:none;text-align:right;font-size:18px;font-weight:600;color:var(--blau)}.reg .unit i{flex:none;border:0;height:auto}
+.grenzen{display:flex;justify-content:space-between;margin:-6px 0 4px;font-size:14px;line-height:1.4;color:var(--mut)}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;--p:30%}input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--blau) var(--p),var(--balken) var(--p))}input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--blau) var(--p),var(--balken) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border:2px solid var(--blau);border-radius:50%;background:#fff}input[type=range]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border:2px solid var(--blau);border-radius:50%;background:#fff}
+
+/* Ergebnis */
+.teil{display:grid;gap:14px}
+.linie10{position:relative;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.linie10 svg{display:block;width:100%}.linie10 text{font-size:13px;fill:var(--mut)}.linie10 .an{fill:var(--blau);font-weight:700}
+.tipp{position:absolute;padding:7px 11px 8px;border:1px solid var(--balken);background:#fff;font-size:14px;line-height:1.4;color:var(--mut);white-space:nowrap;pointer-events:none}.tipp>*{display:block}.tipp b{font-size:16px;font-weight:600;color:var(--blau)}
+.paarb{display:grid;gap:10px}.paarb p{display:flex;justify-content:space-between;gap:12px}.paarb b{color:var(--blau);white-space:nowrap}.paarb i{display:block;height:26px;margin-top:4px;background:var(--balken)}.paarb .an i{background:var(--blau)}
+.haken{list-style:none;display:grid;gap:11px}.haken li{display:grid;grid-template-columns:24px 1fr;gap:12px}.haken svg{width:24px;height:24px;margin-top:1px;fill:none;stroke:var(--blau);stroke-width:2.2}
+.scroll{overflow-x:auto}table{border-collapse:collapse;min-width:640px;width:100%;font-size:15px}th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--zeile);white-space:nowrap}th{color:var(--blau);border-color:var(--blau)}th:first-child,td:first-child{text-align:left;padding-left:0}tr:last-child td{font-weight:700;color:var(--blau)}
+.ansprech .teil{gap:6px}.ansprech .linie{margin-bottom:8px}.ansprech .name{font-size:27px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}.ansprech p,.ansprech dt,.ansprech dd{color:var(--blau)}.ansprech .daten{margin-top:8px}.ansprech .foto{width:168px;max-width:50%;margin-bottom:8px}
+.daumen{position:sticky;bottom:0;z-index:2;background:#fff;border-top:1px solid var(--blau);padding:10px var(--rand) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.15fr;gap:10px}.daumen .btn{min-height:54px;font-size:clamp(15px,4.3vw,17px);padding-inline:6px}
+.mini{display:grid;justify-items:center;gap:10px;text-align:center}.mini .blatt{width:250px;border:1px solid var(--blau);padding:16px;color:var(--blau);text-align:left}.mini .blatt>p:first-child{font-size:13px}
+dialog{border:0;padding:24px;max-width:560px;width:calc(100% - 32px);max-height:86vh;overflow:auto}dialog::backdrop{background:#1e2a7899}dialog p,#impinhalt{margin:12px 0 20px}
+
+/* Anleitung */
+.anl{display:grid;gap:12px}.anl h2{margin-top:20px;border-bottom:1px solid var(--blau);padding-bottom:9px}.anl h2:first-child{margin-top:0}.anl ul{padding-left:20px}.anl li{margin-bottom:7px}
+.anl ol.schritte{gap:12px;counter-reset:s}.anl ol.schritte>li{display:block;position:relative;padding-left:44px;font-size:17px;line-height:1.55;counter-increment:s;margin:0}.anl ol.schritte>li::before{content:counter(s);position:absolute;left:0;top:-5px;font-size:30px;line-height:1.2;font-weight:700;color:var(--blau)}
+.anl dl{display:grid;gap:12px}.anl dt{font-weight:700;color:var(--blau)}.anl dd{margin-top:-12px;padding-bottom:10px;border-bottom:1px solid var(--zeile)}
+
+/* Start: erster Blick ruhig wie im Entwurf, das Kleingedruckte steht darunter */
+#m1{min-height:calc(100vh + 140px);min-height:calc(100dvh + 140px)}#m1>.fz{padding:4px var(--rand) 24px}
+@media(max-width:350px){.ring{grid-template-columns:104px 1fr;gap:16px}.fuss .nebeneinander .btn{font-size:15px;padding-inline:6px}.reg .unit{width:122px}}
+/* Niedrige Handys: beim Einstellen bleibt oben nur das Nötigste stehen, der Ring rückt neben die Zahl */
+@media(max-height:700px) and (max-width:899px){#kunde[data-schritt="2"] .kopf{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px var(--rand)}#kunde[data-schritt="2"] .klebt{grid-column:1/-1}#kunde[data-schritt="2"] .ring{display:block;width:62px;margin:0}#kunde[data-schritt="2"] .teile{display:none}#kunde[data-schritt="2"] .ring text{font-size:24px}}
+@media(pointer:fine){.maus{display:block}}
+/* Computer: links die Zahl, rechts alles andere */
+@media(min-width:900px){:root{--rand:40px}.s{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;grid-template-rows:1fr auto}.kopf,#kunde[data-schritt] .kopf{grid-row:1/-1;position:sticky;top:0;height:100vh;height:100dvh;padding:26px 40px 40px;border:0;border-right:1px solid var(--blau);display:flex;flex-direction:column}
+ #kunde[data-schritt="2"] .wer{display:flex}.kopf h1:not(.nurvorlesen){font-size:40px;margin-top:44px}.kopf .k.s2.s3{margin-top:24px}.kopf .zahl{font-size:30px}#kunde[data-schritt] .klebt{position:static;margin:28px 0 0;padding:0}.inhalt{width:100%;max-width:760px;padding:48px 64px}.fuss{margin-top:8px}#kunde[data-schritt] .kopf>*{margin-inline:0}#kunde[data-schritt] .wer{margin-top:0}#kunde[data-schritt] .ersparnis{margin-top:24px}#kunde[data-schritt] .ring{grid-template-columns:200px 1fr;gap:32px;margin-top:32px}#kunde[data-schritt] .teile{gap:16px}#kunde[data-schritt]>.inhalt{padding-top:48px}
+ .daumen{grid-column:2;max-width:760px;padding:12px 64px}#m1{min-height:100vh}#m1>.fz{grid-column:2;max-width:760px;padding:0 64px 32px}.anl{padding-bottom:80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
