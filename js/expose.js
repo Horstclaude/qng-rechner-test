@@ -63,7 +63,7 @@ export function liesPreis(text) {
   }
   const eur = n => n.toLocaleString('de-DE') + ' €';
   return {kp: liste[0], hinweis: liste.length > 1 ? `Im Exposé stehen mehrere Kaufpreise: ${liste.slice(0, 4).map(eur).join(', ')}. Eingetragen ist ${eur(liste[0])}. Bitte prüfen.`
-    : ab ? `Im Exposé steht nur ein Preis „ab ${eur(liste[0])}“. Bitte den Preis dieser Wohnung prüfen.` : undefined};
+    : ab ? `Im Exposé steht nur ein Preis „ab ${eur(liste[0])}“. Bitte den Preis dieses Objekts prüfen.` : undefined};
 }
 
 /* Gibt gefundene Werte zurück. Was fehlt, ist nicht enthalten. */
@@ -106,7 +106,7 @@ export function lies(text) {
   }
   const q = t.match(/[^\n]*\bQNG\b[^\n]*/);
   if (q) hinweise.push(`Im Exposé steht zu QNG: „${q[0].trim().slice(0, 140)}“. Bitte das Siegel prüfen.`);
-  if (o.ort) o.name = (/wohnung/i.test(o.art || '') ? 'Wohnung' : 'Objekt') + ' in ' + o.ort;
+  if (o.ort) o.name = 'Objekt in ' + o.ort;
 
   const erkannt = /\bBank\s+Immobilien/i.test(t) && !!(o.kp || o.wf);
   return {erkannt, werte: o, hinweise};

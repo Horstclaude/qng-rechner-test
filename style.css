@@ -13,10 +13,20 @@ button,input,select{font:inherit;color:inherit}button,summary,label{touch-action
 :focus-visible{outline:3px solid var(--balken);outline-offset:2px}
 .linie{border-bottom:1px solid var(--blau);padding-bottom:9px}.mut{color:var(--mut);font-size:15px;line-height:1.5}.fett{font-weight:700}.fest{white-space:nowrap}
 .nurvorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.entwurf{background:var(--hell);color:var(--blau);text-align:center;font-size:14px;font-weight:600;padding:5px 16px}
+.entwurf{background:var(--hell);color:var(--blau);text-align:center;font-size:14px;font-weight:600;padding:5px 16px;background:#fff}
+
+/* Kopfleiste: immer da, am Handy klappt das Menü auf, am Computer steht es daneben */
+:root{--leiste:88px}html{scroll-padding-top:calc(var(--leiste) + 12px)}
+.leiste{position:sticky;top:0;z-index:5;height:var(--leiste);padding:14px;background:var(--blau);color:var(--blau)}.pille{position:relative;height:60px;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 6px 0 14px}
+.marke{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700;white-space:nowrap}.marke svg{width:34px;height:34px;fill:none;stroke-width:7;stroke:var(--balken);flex:none}.marke path{stroke:var(--blau)}
+.leiste button{border:0;background:none;color:inherit;font-weight:600}#menueknopf{display:grid;place-items:center;flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--blau);color:#fff}#menueknopf svg{width:22px;height:16px;stroke:currentColor;stroke-width:2.2;fill:none}
+#menue{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);overflow:hidden;border:1px solid var(--blau);border-radius:28px;background:#fff}.auf #menue{display:grid}#menue button{min-height:54px;padding:0 22px;text-align:left}#menue button+button{border-top:1px solid var(--zeile)}#menue [aria-current]{background:var(--hell)}#menue :disabled{color:var(--mut);font-weight:400;cursor:default}#menue :focus-visible{outline-offset:-3px}
+@media(max-width:350px){.pille{gap:8px}.marke{gap:9px;font-size:17px}.marke svg{width:30px;height:30px}}
+/* Hero-Section: erste Seite beim Makler und beim Kunden, eins mit der Leiste */
+:is(#m1,#kunde[data-schritt="1"]) .kopf{display:flex;flex-direction:column;background:var(--blau);color:#fff;padding-bottom:28px}:is(#m1,#kunde[data-schritt="1"]) .kopf :is(h1,.unter,.nav,.wer,.wer *){color:#fff}:is(#m1,#kunde[data-schritt="1"]) .inhalt{padding-top:30px}:is(#m1,#kunde[data-schritt="1"]) .kopf h1{font-size:34px;line-height:1.2;margin-top:18px}:is(#m1,#kunde[data-schritt="1"]) .wer{order:9;border:0;padding:0;min-height:0;margin-top:20px}
 
 /* Bildschirm = Kopf + Inhalt, der Hauptknopf klebt unten am Daumen */
-.s{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.s{min-height:calc(100vh - var(--leiste));min-height:calc(100dvh - var(--leiste));display:flex;flex-direction:column}
 .kopf{background:#fff;color:var(--blau);padding:14px var(--rand) 20px;overflow:hidden}
 .wer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--blau);padding-bottom:10px;min-height:55px;font-size:15px;line-height:1.3;font-weight:700}
 .wer span{font-weight:400}.wer div>span{display:block}.wer span span{display:inline}.wer .fett{font-weight:700}.mitfoto{display:flex;gap:12px;align-items:center}.mitfoto img{width:44px;height:44px;object-fit:cover}
@@ -54,6 +64,8 @@ details>:last-child{margin-bottom:16px}details ol{padding-left:22px}details li,#
 .f.da{display:none}.f.fehlt>label::after{content:"fehlt noch";display:block;font-size:14px;font-weight:600;color:var(--blau)}.f.falsch>label::after{content:"bitte prüfen";display:block;font-size:14px;font-weight:600;color:var(--fehler)}.f.falsch input{color:var(--fehler);border-color:var(--fehler)}
 .fehlt#fehlt{font-size:14px;line-height:1.4;color:var(--mut);background:#fff}#fehlt b{color:var(--blau)}#fehlt .rot{color:var(--fehler)}#annahmenfelder .f{margin-top:14px}#linkfeld{font-size:16px;font-weight:400;text-align:left}
 
+.f .mut.rot{color:var(--fehler);font-weight:600}.gesperrt .wahl{border-color:var(--balken)}.gesperrt .wahl *{cursor:not-allowed}.gesperrt .wahl label+label{border-color:var(--balken)}.gesperrt .wahl input+span,.gesperrt .wahl input:checked+span{background:#fff;color:#7d839b}
+
 /* Die wichtigste Zahl bleibt ruhig: kleiner als die Überschrift */
 .zahl{font-size:26px;font-weight:600;line-height:1.2;white-space:nowrap;margin:2px 0 4px;color:var(--blau)}.mini .zahl{font-size:22px;margin-bottom:10px}
 /* Der Ring ist die ganze Steuer, der dunkle Teil bleibt beim Kunden */
@@ -63,21 +75,23 @@ details>:last-child{margin-bottom:16px}details ol{padding-left:22px}details li,#
 
 /* Kunde: immer nur ein Schritt sichtbar */
 #kunde[data-schritt="1"] .k:not(.s1),#kunde[data-schritt="2"] .k:not(.s2),#kunde[data-schritt="3"] .k:not(.s3){display:none!important}
-#kunde[data-schritt="2"] .kopf{position:sticky;top:0;z-index:3;padding-bottom:16px;border-bottom:1px solid var(--blau)}#kunde[data-schritt="2"] .wer{display:none}
-.klebt .wahl span{padding:0 4px;white-space:nowrap}#kunde[data-schritt="2"] .klebt{margin-bottom:12px}#kunde[data-schritt="2"] .ring{grid-template-columns:86px 1fr;margin-top:8px}#kunde[data-schritt="2"] .teile{gap:4px}#kunde[data-schritt="2"] .teile b{font-size:17px}
-/* Im Ergebnis klebt nur die Auswahl 1, 5, 10 Jahre oben. Dafür löst sich der Kopf in seine Teile auf. */
-#kunde[data-schritt="3"] .kopf{display:contents}#kunde[data-schritt="3"] .kopf>*{margin-inline:var(--rand)}#kunde[data-schritt="3"] .wer{margin-top:14px}#kunde[data-schritt="3"] .ersparnis{color:var(--blau);margin-top:8px}#kunde[data-schritt="3"] .ring{margin-top:12px}
-#kunde[data-schritt="3"] .klebt{position:sticky;top:0;z-index:3;margin-inline:0;padding:14px var(--rand) 12px;background:#fff}#kunde[data-schritt="3"]>.inhalt{padding-top:30px}
+/* Ergebnis: drei Zeilen zum Antippen, der Ring darunter zeigt den gewählten Zeitraum */
+.summen{display:grid;margin-top:18px;border-top:1px solid var(--blau)}.summen label{position:relative;cursor:pointer;border-bottom:1px solid var(--zeile)}.summen input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.summen span{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 12px;border-left:4px solid transparent;font-size:17px}.summen b{font-size:21px;font-weight:600;white-space:nowrap}.summen input:checked+span{background:var(--hell);border-color:var(--blau)}.summen input:focus-visible+span{outline:3px solid var(--balken);outline-offset:-3px}
+#hs{margin-top:10px}#ringteil{margin-top:20px}#ringt{font-weight:600;margin-bottom:12px}.falten>details:first-child{border-top:1px solid var(--blau)}
+.vorschau{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center}.vorschau>div:last-child{display:grid;gap:12px;font-size:16px;line-height:1.45}.vorschau .btn{min-height:50px}
+.vorschau .blatt{aspect-ratio:210/297;border:1px solid var(--blau);padding:9px;display:flex;flex-direction:column;gap:6px;color:var(--blau)}.vorschau .blatt b{font-size:9px;line-height:1.2;white-space:nowrap}.vorschau .blatt i{height:1px;flex:none;background:var(--balken)}.vorschau .blatt svg{width:50px;margin:2px auto}.vorschau .blatt text{font-size:20px;font-weight:600;fill:var(--blau)}
 
 /* Das Prinzip: vier Schritte an einer Linie */
 .prinzip{list-style:none;counter-reset:p}.prinzip li{counter-increment:p;position:relative;padding:0 0 16px 42px;font-size:16px;line-height:1.5}.prinzip li:last-child{padding-bottom:0}.prinzip b{display:block;font-size:17px;color:var(--blau)}
 .prinzip li::before{content:counter(p);position:absolute;left:0;top:1px;width:26px;height:26px;border:1px solid var(--blau);font-size:15px;line-height:24px;text-align:center;font-weight:600;color:var(--blau)}.prinzip li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:27px;bottom:-1px;width:1px;background:var(--balken)}
-#qngk{display:grid;gap:8px;font-size:16px;line-height:1.5}.punkte{list-style:none;display:grid;gap:12px;font-size:16px;line-height:1.5}.punkte li{position:relative;padding-left:22px}.punkte li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;background:var(--blau)}.punkte b{display:block;font-size:17px;color:var(--blau)}.rechts{text-align:right;flex:none}.rechts #wo{color:var(--blau)}#pdfstatus:empty{display:none}
+.qngtext{display:grid;gap:8px;font-size:16px;line-height:1.5}.punkte{list-style:none;display:grid;gap:12px;font-size:16px;line-height:1.5}.punkte li{position:relative;padding-left:22px}.punkte li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;background:var(--blau)}.punkte b{display:block;font-size:17px;color:var(--blau)}.rechts{text-align:right;flex:none}.rechts #wo{color:var(--blau)}#pdfstatus:empty{display:none}
 .rein{font-size:16px;line-height:1.45}.rein dt{font-weight:700;color:var(--blau)}.rein dd+dt{margin-top:10px}
 
 /* Regler: schieben oder genau eintippen */
-#angaben{display:grid;gap:24px}.reg{display:grid;gap:4px}.reg .z{display:flex;justify-content:space-between;align-items:center;gap:12px}.reg label:not(.wahl label){font-weight:700;color:var(--blau);line-height:1.35}
-.reg .unit{flex:none;width:136px;height:46px;padding:0 12px;border:1px solid var(--blau)}.reg .unit:focus-within{outline:3px solid var(--balken);outline-offset:1px}.reg .unit input{width:100%;height:100%;padding:0;border:0;outline:0;background:none;text-align:right;font-size:18px;font-weight:600;color:var(--blau)}.reg .unit i{flex:none;border:0;height:auto}
+.schnell{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;grid-column:1/-1;margin-top:8px}.schnell button{min-height:46px;border:1px solid var(--blau);border-radius:0;background:#fff;color:var(--blau);font-weight:600}.schnell [aria-pressed=true]{background:var(--blau);color:#fff}
+#angaben{display:grid;gap:30px}#ekl{font-size:17px;font-weight:700}#ekl~.z label{font-weight:400;color:var(--text)}#ekl~.z{margin-top:6px}.reg{display:grid;gap:4px}.reg .z{display:flex;justify-content:space-between;align-items:center;gap:12px}.reg label:not(.wahl label){font-weight:700;color:var(--blau);line-height:1.35}
+.reg .unit{flex:none;width:168px;height:46px;padding:0 12px;border:1px solid var(--blau)}.reg .unit:focus-within{outline:3px solid var(--balken);outline-offset:1px}.reg .unit input{width:100%;height:100%;padding:0;border:0;outline:0;background:none;text-align:right;font-size:18px;font-weight:600;color:var(--blau)}.reg .unit i{flex:none;border:0;height:auto}
 .grenzen{display:flex;justify-content:space-between;margin:-6px 0 4px;font-size:14px;line-height:1.4;color:var(--mut)}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;--p:30%}input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--blau) var(--p),var(--balken) var(--p))}input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--blau) var(--p),var(--balken) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border:2px solid var(--blau);border-radius:50%;background:#fff}input[type=range]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border:2px solid var(--blau);border-radius:50%;background:#fff}
@@ -100,13 +114,13 @@ dialog{border:0;padding:24px;max-width:560px;width:calc(100% - 32px);max-height:
 .anl dl{display:grid;gap:12px}.anl dt{font-weight:700;color:var(--blau)}.anl dd{margin-top:-12px;padding-bottom:10px;border-bottom:1px solid var(--zeile)}
 
 /* Start: erster Blick ruhig wie im Entwurf, das Kleingedruckte steht darunter */
-#m1{min-height:calc(100vh + 140px);min-height:calc(100dvh + 140px)}#m1>.fz{padding:4px var(--rand) 24px}
-@media(max-width:350px){.ring{grid-template-columns:104px 1fr;gap:16px}.fuss .nebeneinander .btn{font-size:15px;padding-inline:6px}.reg .unit{width:122px}}
-/* Niedrige Handys: beim Einstellen bleibt oben nur das Nötigste stehen, der Ring rückt neben die Zahl */
-@media(max-height:700px) and (max-width:899px){#kunde[data-schritt="2"] .kopf{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px var(--rand)}#kunde[data-schritt="2"] .klebt{grid-column:1/-1}#kunde[data-schritt="2"] .ring{display:block;width:62px;margin:0}#kunde[data-schritt="2"] .teile{display:none}#kunde[data-schritt="2"] .ring text{font-size:24px}}
+#m1{min-height:calc(100vh + 84px);min-height:calc(100dvh + 84px)}#m1>.fz{padding:4px var(--rand) 24px}
+@media(max-width:350px){.ring{grid-template-columns:104px 1fr;gap:16px}.fuss .nebeneinander .btn{font-size:15px;padding-inline:6px}.reg .unit{width:150px}.vorschau{grid-template-columns:84px 1fr;gap:14px}.vorschau .blatt b{font-size:8px}}
 @media(pointer:fine){.maus{display:block}}
 /* Computer: links die Zahl, rechts alles andere */
-@media(min-width:900px){:root{--rand:40px}.s{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;grid-template-rows:1fr auto}.kopf,#kunde[data-schritt] .kopf{grid-row:1/-1;position:sticky;top:0;height:100vh;height:100dvh;padding:26px 40px 40px;border:0;border-right:1px solid var(--blau);display:flex;flex-direction:column}
- #kunde[data-schritt="2"] .wer{display:flex}.kopf h1:not(.nurvorlesen){font-size:40px;margin-top:44px}.kopf .k.s2.s3{margin-top:24px}.kopf .zahl{font-size:30px}#kunde[data-schritt] .klebt{position:static;margin:28px 0 0;padding:0}.inhalt{width:100%;max-width:760px;padding:48px 64px}.fuss{margin-top:8px}#kunde[data-schritt] .kopf>*{margin-inline:0}#kunde[data-schritt] .wer{margin-top:0}#kunde[data-schritt] .ersparnis{margin-top:24px}#kunde[data-schritt] .ring{grid-template-columns:200px 1fr;gap:32px;margin-top:32px}#kunde[data-schritt] .teile{gap:16px}#kunde[data-schritt]>.inhalt{padding-top:48px}
- .daumen{grid-column:2;max-width:760px;padding:12px 64px}#m1{min-height:100vh}#m1>.fz{grid-column:2;max-width:760px;padding:0 64px 32px}.anl{padding-bottom:80px}}
+@media(min-width:900px){:root{--rand:40px}.s{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;grid-template-rows:1fr auto}.kopf{grid-row:1/-1;position:sticky;top:var(--leiste);height:calc(100vh - var(--leiste));height:calc(100dvh - var(--leiste));overflow:auto;padding:26px 40px 40px;border:0;border-right:1px solid var(--blau);display:flex;flex-direction:column}
+ .kopf h1:not(.nurvorlesen){font-size:40px;margin-top:44px}.summen{margin-top:28px}.summen span{min-height:60px}.summen b{font-size:24px}#ringteil{margin-top:28px}#ringteil .ring{grid-template-columns:170px 1fr;gap:32px}.inhalt{width:100%;max-width:760px;padding:48px 64px}.fuss{margin-top:8px}
+ .leiste{padding:14px 26px}#menueknopf{display:none}#menue{display:flex;position:static;overflow:visible;background:none;border:0;border-radius:0;gap:28px;padding-right:21px}#menue button{border:0;padding:0;min-height:44px;font-weight:400}#menue button+button{border:0}#menue [aria-current]{background:none;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+ :is(#m1,#kunde[data-schritt="1"]) .kopf h1{font-size:46px;line-height:1.15}
+ .daumen{grid-column:2;max-width:760px;padding:12px 64px}#m1{min-height:calc(100vh - var(--leiste))}#m1>.fz{grid-column:2;max-width:760px;padding:0 64px 32px}.anl{padding-bottom:80px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

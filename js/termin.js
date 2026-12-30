@@ -9,12 +9,11 @@ export function vorschlag(fertig, heute = new Date()) {
   const jahr = heute.getFullYear();
   return fertig > jahr ? {um: 12, uj: fertig} : {um: heute.getMonth() + 1, uj: jahr};
 }
-/* Schieberegler: Monate durchgezählt, von Januar im Jahr der Fertigstellung bis Dezember im Jahr danach */
-export const alsZahl = (um, uj) => uj * 12 + um - 1;
-export const alsMonat = n => ({um: n % 12 + 1, uj: Math.floor(n / 12)});
-export function bereich(fertig, uj, heute = new Date()) {
-  const a = fertig || heute.getFullYear(), b = Math.max(a + 1, uj || 0);
-  return [alsZahl(1, a), alsZahl(12, b)];
+/* Jahre zur Auswahl bei der Übergabe. Vor der Fertigstellung geht es nicht. Was schon eingetragen ist, bleibt immer wählbar. */
+export function jahreZurWahl(fertig, uj, heute = new Date()) {
+  const j = heute.getFullYear(), a = Math.max(j - 5, fertig || 0), l = [];
+  for (let n = a; n <= Math.max(j + 10, a + 2); n++) l.push(n);
+  return uj && !l.includes(uj) ? [...l, uj].sort((x, y) => x - y) : l;
 }
 /* Ein Haus kann nicht übergeben werden, bevor es fertig ist */
 export const pruefeTermin = v => !(v.fertig && v.uj && v.uj < v.fertig);
@@ -44,7 +43,6 @@ export function liesTermin(text) {
 
 /* null, wenn der Monat bekannt ist und nichts ändert */
 export function monatsHinweis(v, e) {
-  if (e.status === 'altbau') return null;
   const ist = e.ist.rows[0].spar, n = e.ist.monate, teil = n < 12 && Math.abs(e.voll - ist) >= 1, auto = !!v.uauto;
   if (!teil && !auto) return null;
   const betrag = x => x < 0 ? '−' + eur(-x) : eur(x), t = [];

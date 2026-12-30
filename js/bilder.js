@@ -54,7 +54,7 @@ export function prinzip(v, S, kunde) {
   const r = S.rows[S.monate < 12 ? 1 : 0], neu = Math.max(0, v.zve + r.erg), weniger = neu < v.zve;
   const steuer = r.t0 < 1 ? 'Bei diesem Einkommen fällt keine Einkommensteuer an.' : r.spar >= 0 ? `${eur(r.t1)} statt ${eur(r.t0)}. Das sind ${eur(r.spar)} weniger.` : `${eur(r.t1)} statt ${eur(r.t0)}. Das sind ${eur(-r.spar)} mehr.`;
   return [
-    [kunde ? 'Sie kaufen die Wohnung und vermieten sie.' : 'Ihr Kunde kauft die Wohnung und vermietet sie.', `${eur(v.miete)} Miete kommen jeden Monat rein, die Kreditrate geht raus.`],
+    [kunde ? 'Sie kaufen das Objekt und vermieten es.' : 'Ihr Kunde kauft das Objekt und vermietet es.', `${eur(v.miete)} Miete kommen jeden Monat rein, die Kreditrate geht raus.`],
     ['Das Haus wird älter.', `Diesen Wertverlust ${kunde ? 'ziehen Sie' : 'zieht er'} vom Einkommen ab, ohne etwas zu bezahlen. ${S.sonderOk ? 'Mit QNG-Siegel' : 'Hier'} sind das im ersten vollen Jahr ${eur(r.afa + r.son)}.`],
     [`Auf dem Papier ${weniger ? 'sinkt' : 'steigt'} ${kunde ? 'Ihr' : 'sein'} Einkommen.`, `Von ${eur(v.zve)} auf ${eur(neu)}.`],
     [`${kunde ? 'Sie zahlen' : 'Er zahlt'} ${r.t0 < 1 ? 'keine' : r.spar >= 0 ? 'weniger' : 'mehr'} Steuern.`, steuer]

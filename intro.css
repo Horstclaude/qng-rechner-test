@@ -1,0 +1,29 @@
+/* Start-Animation „Der Ring“, zusammen 2,4 Sekunden:
+   0 bis 1,15 s füllt sich der Ring, dabei erscheinen Name und Zeile. Bis 1,65 s steht alles ruhig.
+   Dann öffnet sich aus der Mitte des Rings die Seite.
+   Die Schrift Figtree kommt aus der style.css der App. */
+@property --loch{syntax:"<length>";inherits:false;initial-value:-2px}
+.vorspann{position:fixed;inset:0;z-index:1000;overflow:hidden;cursor:pointer;text-align:center;color:#fff;
+  font-family:Figtree,"Helvetica Neue",Arial,sans-serif;animation:vorspann-dauer 2.4s linear forwards}
+.vorspann>*{position:absolute;left:0;right:0}
+.vorspann-licht,.vorspann-flaeche{top:0;bottom:0}
+.vorspann-licht{background:#fff;animation:vorspann-aus .25s linear 1.85s forwards}
+/* --ziel setzt intro.js passend zur Bildschirmgröße */
+.vorspann-flaeche{background:#1e2a78;animation:vorspann-auf .75s cubic-bezier(.7,0,.6,1) 1.65s both;
+  -webkit-mask:radial-gradient(circle at 50% 42%,#0000 var(--loch),#000 calc(var(--loch) + 1px));
+  mask:radial-gradient(circle at 50% 42%,#0000 var(--loch),#000 calc(var(--loch) + 1px))}
+.vorspann svg{display:block;width:160px;height:160px;top:calc(42% - 80px);margin:auto;fill:none;stroke:#fff;stroke-width:16;animation:vorspann-ring-weg .35s ease-in 1.7s forwards}
+.vorspann circle:first-child{stroke:#ffffff40}
+.vorspann circle:last-child{stroke-dasharray:1;animation:vorspann-fuellen 1.15s cubic-bezier(.65,0,.35,1) both}
+.vorspann-text{top:calc(42% + 112px);padding:0 1.5rem;animation:vorspann-aus .25s linear 1.7s forwards}
+.vorspann strong{display:block;font-size:clamp(2rem,7vw,4.5rem);line-height:1.15;font-weight:700;animation:vorspann-rein .5s cubic-bezier(.22,1,.36,1) .3s both}
+.vorspann small{display:block;margin-top:12px;font-size:.875rem;line-height:1.5;letter-spacing:.1em;animation:vorspann-rein .45s cubic-bezier(.22,1,.36,1) .45s both}
+
+@keyframes vorspann-dauer{to{visibility:visible}}
+@keyframes vorspann-rein{from{opacity:0;transform:translateY(12px)}}
+@keyframes vorspann-fuellen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes vorspann-aus{to{opacity:0}}
+@keyframes vorspann-ring-weg{to{opacity:0;transform:scale(1.6)}}
+@keyframes vorspann-auf{from{--loch:-2px}to{--loch:var(--ziel,150vmax)}}
+
+@media (prefers-reduced-motion:reduce){.vorspann{display:none}}

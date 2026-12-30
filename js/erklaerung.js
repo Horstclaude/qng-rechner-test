@@ -1,23 +1,53 @@
-/* Die Anleitung für den Kunden: was QNG ist und warum es gefördert wird, drei Vorteile, dann die Bedienung.
+/* Texte, die von der Wohnung abhängen: was QNG ist, welche Förderungen es gibt, worauf es ankommt.
    Bewusst einfach und ohne Paragrafen. */
+import {GRENZE_QM, linearSatz} from './rechnen.js';
+import {terminText} from './termin.js';
+const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
+const pct = n => n.toLocaleString('de-DE') + ' %';
 
-/* o = Wohnung aus dem Link, S = gerechnete Variante, status aus rechnen.js */
-export function erklaerung(o, S, status) {
-  const warum = status === 'zuspaet' ? 'die Übergabe erst nach dem Jahr der Fertigstellung ist' : !o.ba ? 'der Bauantrag von vor 2023 ist' : 'die Gebäudekosten über 5.200 € je m² liegen';
-  return {
-    qng: ['QNG ist das „Qualitätssiegel Nachhaltiges Gebäude“ des Bundes. Es zeigt, dass ein Neubau wenig Energie braucht und nachhaltig gebaut ist.',
-      'Der Staat will mehr solche Mietwohnungen. Deshalb fördert er Sie, wenn Sie eine kaufen und vermieten.'],
-    vorteile: [
-      ['Abschreibung', 'Sie setzen jedes Jahr 5 % vom Restwert des Gebäudes von der Steuer ab.'],
-      ['Sonderabschreibung', 'In den ersten vier Jahren kommen jedes Jahr bis zu 5 % dazu.'],
-      ['KfW-Förderung', 'Sie bekommen bis zu 150.000 € als günstigen Kredit und zahlen weniger Zinsen.']
-    ],
-    achtung: S.sonderOk ? '' : !o.qng && status !== 'zuspaet' ? 'Diese Wohnung hat kein QNG-Siegel. Deshalb gibt es hier keine Sonderabschreibung.' : `Bei dieser Wohnung gibt es keine Sonderabschreibung, weil ${warum}.`,
-    schritte: [
-      ['Die Wohnung ist schon drin.', 'Kaufpreis, Miete und Übergabe hat Ihr Ansprechpartner eingetragen.'],
-      ['Sie geben Ihre Daten ein.', 'Einkommen, ledig oder verheiratet und eigenes Geld. Die Angaben bleiben auf Ihrem Gerät.'],
-      ['Der Rechner rechnet.', 'Er vergleicht Ihre Einkommensteuer ohne und mit der Wohnung.'],
-      ['Ihr persönliches Ergebnis kommt heraus.', 'Sie sehen Ihre Ersparnis für 1, 5 und 10 Jahre und können das Ergebnis als PDF herunterladen.']
-    ]
-  };
+/* Makler und Kunde lesen dasselbe, nur die Anrede ist anders */
+export const wasIstQng = (kunde = true) => ['QNG ist das „Qualitätssiegel Nachhaltiges Gebäude“ des Bundes. Es zeigt, dass ein Neubau wenig Energie braucht und nachhaltig gebaut ist.',
+  `Der Staat will mehr solche Mietobjekte. Deshalb fördert er ${kunde ? 'Sie, wenn Sie eines kaufen und vermieten' : 'Ihren Kunden, wenn er eines kauft und vermietet'}.`];
+
+/* Nur die Förderungen, die es für diese Wohnung wirklich gibt: drei, zwei oder eine. S = gerechnete Variante */
+export function foerderungen(o, S, kunde = true) {
+  const wer = kunde ? 'Sie setzen' : 'Er setzt';
+  return [
+    ['Abschreibung', S.kind === 'lin' ? `${wer} jedes Jahr ${pct(linearSatz(o.fertig))} vom Wert des Gebäudes von der Steuer ab.` : `${wer} jedes Jahr 5 % vom Restwert des Gebäudes von der Steuer ab.`],
+    S.sonderOk && ['Sonderabschreibung', 'In den ersten vier Jahren kommen jedes Jahr bis zu 5 % dazu.'],
+    S.kfwMax && ['KfW-Förderung', `${kunde ? 'Sie bekommen' : 'Er bekommt'} bis zu ${eur(S.kfwMax)} als günstigen Kredit und ${kunde ? 'zahlen' : 'zahlt'} weniger Zinsen.`]
+  ].filter(Boolean);
+}
+
+/* Warum es keine QNG-Vorteile gibt. Leer, wenn es sie gibt. Gerechnet wird immer. */
+/* Nur bei 0 € Miete: Dann wird nicht vermietet, und die Ersparnis gilt nicht */
+export const ohneMiete = o => o.miete === 0 ? ['Gilt nur, wenn Sie das Objekt vermieten.', 'Es sind 0 € Miete eingetragen. Wer selbst einzieht, bekommt diesen Steuervorteil nicht.'] : null;
+export function ohneQng(o, status) {
+  if (status === 'altbau') return `Das Haus wurde schon ${o.fertig} fertig.`;
+  if (status === 'zuspaet') return `Das Haus ist ${o.fertig} fertig, die Übergabe ist aber erst im ${terminText(o)}. Dann gilt das Objekt steuerlich nicht mehr als neu.`;
+  return o.qng ? '' : 'Das Objekt hat kein QNG-Siegel.';
+}
+
+export const SCHRITTE = [
+  ['Das Objekt ist schon drin.', 'Kaufpreis, Miete und Übergabe hat Ihr Ansprechpartner eingetragen.'],
+  ['Sie geben Ihre Daten ein.', 'Einkommen, ledig oder verheiratet und Eigenkapital. Die Angaben bleiben auf Ihrem Gerät.'],
+  ['Der Rechner rechnet.', 'Er vergleicht Ihre Einkommensteuer ohne und mit dem Objekt.'],
+  ['Ihr persönliches Ergebnis kommt heraus.', 'Sie sehen Ihre Ersparnis für 1, 5 und 10 Jahre und können das Ergebnis als PDF herunterladen.']
+];
+
+/* „Darauf kommt es an“, für den Bildschirm und das PDF. ok = passt, bad = passt nicht, pruef = noch erledigen */
+export function pruefliste(o, e) {
+  if (e.status === 'altbau') return [
+    ['bad', `Kein Neubau, fertig ${o.fertig}: keine QNG-Vorteile.`],
+    ['ok', `Normale Abschreibung von ${pct(linearSatz(o.fertig))} pro Jahr ist eingerechnet.`],
+    ['pruef', 'Das Objekt muss vermietet sein.']];
+  const C = e.mit;
+  return [
+    [o.qng ? 'ok' : 'bad', o.qng ? 'QNG-Siegel ist angegeben. Es muss beim Kauf nachgewiesen werden.' : 'Kein QNG-Siegel: keine Sonderabschreibung.'],
+    [o.ba ? 'ok' : 'bad', o.ba ? 'Bauantrag ab 2023 gestellt.' : 'Bauantrag vor 2023: keine Sonderabschreibung nach den QNG-Regeln.'],
+    [C.unter ? 'ok' : 'bad', `Gebäudekosten ${eur(C.qm)} je m². ${C.unter ? 'Das liegt unter' : 'Das liegt über'} der Grenze von ${eur(GRENZE_QM)}${C.unter ? '.' : ', deshalb entfällt die Sonderabschreibung.'}`],
+    [e.status === 'ok' ? 'pruef' : 'bad', e.status === 'ok' ? `Das Objekt muss Ihnen spätestens bis Ende ${o.fertig} übergeben sein. Geplant ist ${terminText(o)}.` : 'Die Übergabe kommt zu spät für die Förderung.'],
+    e.ist.kfwMax && ['pruef', 'KfW-Kredit vor dem Kaufvertrag über die Bank beantragen.'],
+    ['pruef', e.ist.sonderOk ? 'Mindestens 10 Jahre zum Wohnen vermieten, nicht an Feriengäste.' : 'Das Objekt muss vermietet sein.']
+  ].filter(Boolean);
 }

@@ -49,10 +49,13 @@ export function status(v, jahr = v.uj || new Date().getFullYear()) {
   return 'ok';
 }
 
+/* Normale Abschreibung in % pro Jahr, § 7 Abs. 4 Satz 1 Nr. 2 EStG. Ohne Jahr gilt Neubau. */
+export const linearSatz = fertig => !fertig || fertig >= 2023 ? 3 : fertig >= 1925 ? 2 : 2.5;
+
 /* v.um = Monat der Übergabe (1 bis 12). Im 1. Jahr zählen nur die Monate ab Übergabe (§ 7 Abs. 1 Satz 4 EStG),
    nur die Sonder-AfA gibt es immer für das ganze Jahr (BMF 21.05.2025, Rn. 63).
    v.am = Tag, an dem der Link erstellt wurde. Er bestimmt Zinsen und Steuerwerte.
-   kind: lin = 3 % linear · deg = 5 % degressiv · qng = degressiv + Sonder-AfA + KfW 150.000 € */
+   kind: lin = linear, Satz nach Baujahr · deg = 5 % degressiv · qng = degressiv + Sonder-AfA + KfW 150.000 € */
 export function calc(v, kind) {
   const w = werteAm(v.am), land = BL.find(b => b[0] === v.bl) || BL[9];
   const bl = [land[0], land[1], w.grest[land[0]] ?? land[2]];
@@ -81,7 +84,7 @@ export function calc(v, kind) {
     if (y === 4) buch = rest;
     const teil = y ? 1 : monate / 12;
     const miete = v.miete * 12 * teil * (1 + v.mst / 100) ** y;
-    const afa = Math.min(rest, (kind === 'lin' ? geb * 0.03 : buch * 0.05) * teil);
+    const afa = Math.min(rest, (kind === 'lin' ? geb * linearSatz(v.fertig) / 100 : buch * 0.05) * teil);
     buch -= afa;
     const son = sonderOk && y < 4 ? Math.min(basisS * 0.05, rest - afa) : 0;
     rest -= afa + son;
@@ -94,7 +97,7 @@ export function calc(v, kind) {
     rows.push({y: y + 1, miete, zinsen, tilg, afa, son, erg, t0, t1, spar, cfv, cfn: cfv + spar, rest: bank[y].rest + kf[y].rest});
   }
   const s = (k, n) => rows.slice(0, n).reduce((a, r) => a + r[k], 0);
-  return {kind, bl, nk, ges, geb, qm, unter, sonderOk, ekE, D, bla, zins, kfwD, monate, rows,
+  return {kind, bl, nk, ges, geb, qm, unter, sonderOk, ekE, D, bla, zins, kfwMax: v.kfw ? kfwMax : 0, kfwD, monate, rows,
     spar4: s('spar', 4), spar10: s('spar', 10), zins10: s('zinsen', 10)};
 }
 
@@ -102,7 +105,7 @@ export function calc(v, kind) {
 export function ergebnis(v, jahr) {
   const st = status(v, jahr);
   const ohne = calc(v, 'deg'), mit = calc(v, 'qng');
-  const ist = st === 'zuspaet' ? calc(v, 'lin') : v.qng ? mit : ohne;
+  const ist = st !== 'ok' ? calc(v, 'lin') : v.qng ? mit : ohne;
   /* In ganzen Euro, damit beide Teile zusammen immer genau den Vorteil ergeben */
   const vorteil = Math.round(mit.spar10 - ohne.spar10 + ohne.zins10 - mit.zins10), steuerPlus = Math.round(mit.spar10 - ohne.spar10), zinsPlus = vorteil - steuerPlus;
   /* Ersparnis im 1. Jahr, wenn die Übergabe im Januar wäre */

@@ -29,7 +29,7 @@ export function entpacke(hash) {
   if (p.has('am')) { if (!gueltigerTag(p.get('am'))) return null; o.am = p.get('am'); }
   if (!BL.some(b => b[0] === p.get('bl'))) return null;
   o.bl = p.get('bl');
-  o.name = (p.get('name') || 'Wohnung').slice(0, 60);
+  o.name = (p.get('name') || 'Objekt').slice(0, 60);
   if (!Number.isInteger(o.um) || !pruefeTermin(o)) return null;
   return ['kp', 'wf', 'miete', 'ga', 'fertig', 'uj', 'qng', 'ba'].every(k => k in o) ? o : null;
 }
