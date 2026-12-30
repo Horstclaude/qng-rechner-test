@@ -1,6 +1,6 @@
 /* Liest ein Exposé mit bekanntem Aufbau nach festen Regeln. Alles passiert im Browser. */
-import {bundesland} from './plz.js?v=32367a46';
-import {liesTermin, pruefeTermin, terminText} from './termin.js?v=32367a46';
+import {bundesland} from './plz.js?v=8f51ddf1';
+import {liesTermin, pruefeTermin, terminText} from './termin.js?v=8f51ddf1';
 
 const zahl = s => parseFloat(s.replace(/\./g, '').replace(',', '.'));
 
@@ -118,11 +118,15 @@ async function pdfLeser() {
   return L;
 }
 /* Erste Seite eines PDFs als Bild, breit genug zum Vergrößern. Klappt auch dort, wo das Handy PDFs nur herunterlädt. */
-export async function zeigeSeite(daten, breite = 1600) {
+export async function zeigeSeiten(daten, breite = 1600) {
   const d = await (await pdfLeser()).getDocument({data: new Uint8Array(daten), verbosity: 0}).promise;
   try {
-    const s = await d.getPage(1), v = s.getViewport({scale: breite / s.getViewport({scale: 1}).width}), c = document.createElement('canvas');
-    c.width = v.width; c.height = v.height; await s.render({canvasContext: c.getContext('2d'), viewport: v}).promise; return c;
+    const seiten = [];
+    for (let i = 1; i <= d.numPages; i++) {
+      const s = await d.getPage(i), v = s.getViewport({scale: breite / s.getViewport({scale: 1}).width}), c = document.createElement('canvas');
+      c.width = v.width; c.height = v.height; await s.render({canvasContext: c.getContext('2d'), viewport: v}).promise; seiten.push(c);
+    }
+    return seiten;
   } finally { d.loadingTask?.destroy?.(); }
 }
 /* PDF öffnen und die ersten Seiten lesen. pdf.js wird erst geladen, wenn man es braucht. */

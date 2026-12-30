@@ -1,14 +1,14 @@
-import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=32367a46';
-import {werteAm, heute, datum, standText, alter} from './stand.js?v=32367a46';
-import {lesePdf, zeigeSeite} from './expose.js?v=32367a46';
-import {packe, entpacke, ZAHL} from './link.js?v=32367a46';
-import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=32367a46';
-import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=32367a46';
-import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js?v=32367a46';
-import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=32367a46';
-import {IMPRESSUM} from './makler.js?v=32367a46';
-import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=32367a46';
-import {zeigeIntro} from './intro.js?v=32367a46';
+import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=8f51ddf1';
+import {werteAm, heute, datum, standText, alter} from './stand.js?v=8f51ddf1';
+import {lesePdf, zeigeSeiten} from './expose.js?v=8f51ddf1';
+import {packe, entpacke, ZAHL} from './link.js?v=8f51ddf1';
+import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=8f51ddf1';
+import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=8f51ddf1';
+import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste, siegelText} from './erklaerung.js?v=8f51ddf1';
+import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=8f51ddf1';
+import {IMPRESSUM} from './makler.js?v=8f51ddf1';
+import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=8f51ddf1';
+import {zeigeIntro} from './intro.js?v=8f51ddf1';
 
 const $ = id => document.getElementById(id);
 const pct = n => n.toLocaleString('de-DE', {maximumFractionDigits: 2}) + ' %';
@@ -70,7 +70,7 @@ function zeige(ziel) {
   const k = /^k(\d)$/.exec(ziel), id = k ? 'kunde' : ziel;
   for (const s of document.querySelectorAll('.s')) s.hidden = s.id !== id;
   if (k) { $('kunde').dataset.schritt = k[1]; zeichne(); }
-  if (ziel === 'k2') import('./pdf.js?v=32367a46').then(p => p.lade()).catch(() => {}); /* schon laden, damit das PDF gleich bereit ist */
+  if (ziel === 'k2') import('./pdf.js?v=8f51ddf1').then(p => p.lade()).catch(() => {}); /* schon laden, damit das PDF gleich bereit ist */
   if (ziel === 'k3') bereitePdf();
   if (ziel === 'm1') zeichnePrinzip();
   if (ziel === 'm3') zeichneLink();
@@ -341,8 +341,10 @@ function zeichne() {
   $('vergleich').hidden = e.status !== 'ok'; $('vgl').hidden = !sonder;
   $('vh').textContent = v.qng ? `Das Siegel bringt Ihnen ${eur(e.vorteil)}` : `Mit QNG-Siegel wären es ${eur(e.vorteil)} mehr`;
   $('vgl').innerHTML = [['Ohne Siegel', e.ohne.spar10], ['Mit Siegel', e.mit.spar10, true]].map(([t, n, an]) => `<div${an ? ' class="an"' : ''}><p>${t}<b>${eur(n)}</b></p><i style="width:${Math.max(.5, n / mx * 100)}%"></i></div>`).join('');
-  $('vtext').textContent = sonder ? `Steuerersparnis in 10 Jahren, dasselbe Objekt ohne und mit Siegel. Zum Vorteil gehören ${sgn(e.steuerPlus)} Steuern und ${sgn(e.zinsPlus)} durch den günstigen KfW-Kredit.`
-    : `In 10 Jahren unterm Strich. Die Sonderabschreibung entfällt bei diesem Objekt. ${v.qng ? 'Vom Siegel bleibt' : 'Von einem Siegel bliebe'} nur der günstigere KfW-Kredit.`;
+  const st = siegelText(v, e);
+  $('vtitel').hidden = !sonder; $('vtitel').textContent = st.titel;
+  $('vtext').innerHTML = sonder ? `<p>${st.start}</p>${st.punkte.length ? `<p>${st.dazu}</p>` : ''}${st.punkte.map(([n, was, x]) => `<p><b>${eur(n)} ${was}</b><br>${x}</p>`).join('')}<p><b>${st.summe}</b></p>`
+    : `<p>In 10 Jahren unterm Strich. Die Sonderabschreibung entfällt bei diesem Objekt. ${v.qng ? 'Vom Siegel bleibt' : 'Von einem Siegel bliebe'} nur der günstigere KfW-Kredit.</p>`;
 
   $('chk').innerHTML = pruefliste(o, e).map(([k, t]) => `<li>${icon(k)}<span>${t}</span></li>`).join('');
   $('pdfbild').innerHTML = `<b>Ihr Steuervorteil</b><i></i>${ring(r.spar, r.t0).split('<div')[0]}${'<i></i>'.repeat(5)}`;
@@ -460,7 +462,7 @@ let pdfNr = 0;
 async function bereitePdf() {
   const nr = ++pdfNr, k = $('pdf'); k.removeAttribute('href'); $('pdfstatus').textContent = '';
   try {
-    const {alsDatei} = await import('./pdf.js?v=32367a46'), {adresse, name} = await alsDatei(letztes, MAKLER);
+    const {alsDatei} = await import('./pdf.js?v=8f51ddf1'), {adresse, name} = await alsDatei(letztes, MAKLER);
     if (nr !== pdfNr) { URL.revokeObjectURL(adresse); return; } /* inzwischen anders gerechnet */
     k.href = adresse; k.dataset.name = name;
   } catch (e) { console.error(e); }
@@ -474,29 +476,28 @@ $('pdf').addEventListener('click', x => {
   $('pdfstatus').replaceChildren('Das PDF öffnet sich in einem neuen Tab. ', a);
 });
 $('pdf').addEventListener('keydown', x => { if (x.key === ' ' || (x.key === 'Enter' && !$('pdf').href)) { x.preventDefault(); $('pdf').click(); } });
-/* PDF anschauen: dieselbe Seite, gleich hier. Antippen vergrößert. */
+/* Eigene Vorschau für Browser, die kein PDF im neuen Tab zeigen. Antippen vergrößert. */
 async function schau() {
   const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
   try {
-    const {baue} = await import('./pdf.js?v=32367a46'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
-    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Vorschau vom PDF'); b.replaceChildren(c); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
+    const {baue} = await import('./pdf.js?v=8f51ddf1'), cs = await zeigeSeiten((await baue(letztes, MAKLER)).output('arraybuffer'));
+    cs.forEach((c, i) => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Vorschau vom PDF, Seite ${i + 1}`); }); b.replaceChildren(...cs); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
   } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte speichern Sie das PDF.'; }
 }
-$('pdfan').onclick = schau;
 $('schaubild').onclick = x => {
   const b = $('schaubild'), r = b.getBoundingClientRect(), px = (x.clientX - r.left) / r.width, py = (x.clientY - r.top + b.scrollTop) / b.scrollHeight;
   if (b.classList.toggle('gross')) b.scrollTo(px * b.scrollWidth - r.width / 2, py * b.scrollHeight - r.height / 2);
 };
 $('schauzu').onclick = () => $('schau').close();
 $('schaupdf').onclick = async () => {
-  try { await (await import('./pdf.js?v=32367a46')).sichere(letztes, MAKLER); $('schau').close(); }
+  try { await (await import('./pdf.js?v=8f51ddf1')).sichere(letztes, MAKLER); $('schau').close(); }
   catch (e) { console.error(e); $('schaut').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
 };
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
   const z = $('anlinhalt'); if (z.childElementCount) return;
-  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=32367a46')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
+  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=8f51ddf1')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
   catch (e) { z.textContent = 'Die Anleitung lässt sich gerade nicht laden.'; }
 }
 

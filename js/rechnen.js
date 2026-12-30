@@ -1,6 +1,6 @@
 /* Steuerformeln des QNG-Rechners. Keine Oberfläche, damit alles einzeln testbar ist. */
 
-import {TARIF, WERTE, werteAm} from './stand.js?v=32367a46';
+import {TARIF, WERTE, werteAm} from './stand.js?v=8f51ddf1';
 
 /* Grunderwerbsteuer je Bundesland in %, 2026 */
 export const BL = [

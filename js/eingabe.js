@@ -1,5 +1,5 @@
 /* Eingaben lesen und prüfen. Keine Oberfläche, damit alles einzeln testbar ist. */
-import {ZAHL} from './link.js?v=32367a46';
+import {ZAHL} from './link.js?v=8f51ddf1';
 
 /* Deutsche Eingaben: 400.000 · 70,5 · 3.57 · 400.000,- · 70 m². Alles andere ist NaN, nie eine geratene Zahl. */
 export function lese(text) {

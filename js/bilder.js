@@ -27,7 +27,7 @@ export function achse(kleinster, groesster) {
   return werte;
 }
 /* Weiche Linie, die nie über die echten Werte hinausschießt: Steigung je Punkt */
-function steigungen(y) {
+export function steigungen(y) {
   const d = y.slice(1).map((n, i) => n - y[i]), m = y.map((_, i) => i && i < d.length ? (Math.sign(d[i - 1]) + Math.sign(d[i])) * Math.min(Math.abs(d[i - 1]), Math.abs(d[i]), Math.abs(d[i - 1] + d[i]) / 4) : 0);
   m[0] = (3 * d[0] - m[1]) / 2; m[d.length] = (3 * d.at(-1) - m[d.length - 1]) / 2; return m;
 }

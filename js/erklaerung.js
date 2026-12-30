@@ -1,7 +1,7 @@
 /* Texte, die von der Wohnung abhängen: was QNG ist, welche Förderungen es gibt, worauf es ankommt.
    Bewusst einfach und ohne Paragrafen. */
-import {GRENZE_QM, linearSatz} from './rechnen.js?v=32367a46';
-import {terminText} from './termin.js?v=32367a46';
+import {GRENZE_QM, linearSatz} from './rechnen.js?v=8f51ddf1';
+import {terminText} from './termin.js?v=8f51ddf1';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const pct = n => n.toLocaleString('de-DE') + ' %';
 
@@ -51,3 +51,32 @@ export function pruefliste(o, e) {
     ['pruef', e.ist.sonderOk ? 'Mindestens 10 Jahre zum Wohnen vermieten, nicht an Feriengäste.' : 'Das Objekt muss vermietet sein.']
   ].filter(Boolean);
 }
+
+/* Was die Balken ohne und mit Siegel zeigen, für den Bildschirm und das PDF. Nur mit Sonderabschreibung. */
+export function siegelText(v, e) {
+  const {mit, ohne} = e, son = mit.rows[0].son;
+  return {
+    titel: 'Steuerersparnis in 10 Jahren',
+    start: 'Die Balken zeigen, wie viel Einkommensteuer Sie in 10 Jahren sparen: zweimal dasselbe Objekt, einmal ohne und einmal mit QNG-Siegel. Auch ohne Siegel setzen Sie jedes Jahr 5 % vom Restwert des Gebäudes und die Kreditzinsen ab.',
+    dazu: 'Das kommt mit Siegel dazu:',
+    punkte: [
+      e.steuerPlus > 0 && [e.steuerPlus, 'weniger Steuern', `Vier Jahre lang gibt es eine Sonderabschreibung von ${eur(son)} pro Jahr.`],
+      e.zinsPlus > 0 && [e.zinsPlus, 'weniger Zinsen', `Die KfW gibt ${eur(mit.kfwD)} günstigen Kredit${ohne.kfwD ? ` statt ${eur(ohne.kfwD)}` : ', ohne Siegel keinen'}.`]
+    ].filter(Boolean),
+    summe: v.qng ? `Zusammen bringt Ihnen das Siegel ${eur(e.vorteil)}.` : `Zusammen wären es mit Siegel ${eur(e.vorteil)} mehr.`
+  };
+}
+
+/* Die fünf Schritte auf Seite 2 vom PDF. Aufbau und Wortlaut nach dem vorgegebenen Exposé.
+   Angepasst ist nur, was hier nicht stimmt: vermieten statt selbst einziehen, und keine Bank als Absender. */
+export const WUNSCH = {
+  titel: '5 Schritte zur Wunschimmobilie', unter: 'Standardisiert und individuell.',
+  text: 'Professionell, aber mit Gefühl. Mit Bedacht, aber auch die Zeit im Blick. Ich begleite Sie gern auf Ihrer Suche nach der passenden Immobilie. Ihre Wünsche und meine Erfahrung bilden ein gutes Team.',
+  schritte: [
+    ['lupe', 'Das Exposé.', 'Es vermittelt Ihnen vorab eine Vorstellung über die Immobilie sowie detaillierte Angaben zur Lage und Umgebung. Sofern eine 360° Tour Ihrer Wunschimmobilie eingestellt ist, empfehle ich Ihnen, sich einen umfassenden ersten Eindruck bequem von zu Hause zu verschaffen.'],
+    ['person', 'Sie können sich die Immobilie als Ihre neue Kapitalanlage vorstellen?', 'Ein häufiger Wunsch des Eigentümers ist, dass nur bonitätsstarke Kunden zur Besichtigung zugelassen werden. Für einen Finanzierungs-Check stelle ich auf Wunsch gern einen Kontakt zu einem Finanzierungsspezialisten her.'],
+    ['euro', 'Ihre Finanzierungsmöglichkeiten sind nun geprüft.', 'Gern stelle ich Ihnen die Immobilie bei einer Besichtigung vor. Bezüglich der Terminabstimmung komme ich auf Sie zu.'],
+    ['hand', 'Sie sagen „Ja“ zu Ihrer Wunschimmobilie?', 'Gern stelle ich den Kontakt zu einem Notar her und lasse dort einen Entwurf für den notariellen Kaufvertrag für Sie erstellen.'],
+    ['schluessel', 'Jetzt ist es so weit.', 'Ich begleite Sie und den Verkäufer zum Notar. Herzlichen Glückwunsch zu Ihrer Wunschimmobilie.']
+  ]
+};
