@@ -1,8 +1,8 @@
-/* Name, Kontakt und Impressum liegen verschlüsselt in makler.js. Es gibt zwei Wege zum Schlüssel:
-   das Passwort (Makler) oder der Teil „s=…“ im Kundenlink. Ohne einen davon steht nichts Lesbares im Code.
+/* Name und Kontakt liegen verschlüsselt in makler.js, das Impressum steht dort offen für alle. Es gibt zwei Wege zum Schlüssel:
+   das Passwort (Makler) oder der Teil „s=…“ im Kundenlink. Ohne einen davon sind Name und Kontakt nicht lesbar.
    Das schützt nur die Angaben in makler.js. Der Rechner selbst ist offen. */
 import {TRESOR} from './makler.js';
-export const MAKLER = {name: '', beruf: '', foto: '', kontakt: {aktiv: false, telefon: '', email: ''}, impressum: [], freigegeben: true};
+export const MAKLER = {name: '', beruf: '', foto: '', kontakt: {aktiv: false, telefon: '', email: ''}, freigegeben: true};
 const FACH = 'qng-zugang', JAHR = 365 * 864e5;
 const roh = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = b => btoa(String.fromCharCode(...new Uint8Array(b)));
 const aes = (k, zweck) => crypto.subtle.importKey('raw', k, 'AES-GCM', false, [zweck]);

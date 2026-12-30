@@ -6,6 +6,7 @@ import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEink
 import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js';
 import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js';
 import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js';
+import {IMPRESSUM} from './makler.js';
 import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js';
 import {zeigeIntro} from './intro.js';
 
@@ -368,6 +369,7 @@ const waehle = j => { if (j !== jahr) { jahr = j; zeichneJahr(); } };
 
 /* ---------- Angaben des Maklers ---------- */
 for (const e of document.querySelectorAll('[data-stand]')) e.textContent = standText(ausLink?.am || heute());
+$('impinhalt').innerHTML = IMPRESSUM.map(esc).join('<br>');
 let haupt = $('haupttat');
 function zeichneBerater() {
   for (const e of document.querySelectorAll('[data-m]')) e.textContent = MAKLER[e.dataset.m];
@@ -375,7 +377,6 @@ function zeichneBerater() {
   $('entwurf').hidden = MAKLER.freigegeben;
   const K = MAKLER.kontakt, tel = K.aktiv && K.telefon, post = K.aktiv && K.email;
   const anruf = 'tel:' + K.telefon.replace(/[^\d+]/g, ''), brief = `mailto:${K.email}?subject=${encodeURIComponent('Frage zu: ' + (ausLink?.name || 'QNG-Objekt'))}`;
-  $('impinhalt').innerHTML = MAKLER.name ? MAKLER.impressum.map(esc).join('<br>') : maklerModus ? 'Die Angaben zum Anbieter sehen Sie nach der Anmeldung.' : 'Dieser Link enthält keine Angaben zum Anbieter. Bitte lassen Sie sich den Link noch einmal schicken.';
   for (const e of document.querySelectorAll('.ansprech')) e.innerHTML = !MAKLER.name ? '' : `<div class="teil"><h2 class="linie">Ich für Sie</h2>${MAKLER.foto ? `<img class="foto" src="${esc(MAKLER.foto)}" alt="${esc(MAKLER.name)}">` : ''}<p class="name">${esc(MAKLER.name)}</p><p>${esc(MAKLER.beruf)}</p>` +
     (tel || post ? `<dl class="daten"><dt class="fett">Kontaktdaten</dt><dd></dd>${tel ? `<dt>Mobil</dt><dd><a href="${esc(anruf)}">${esc(K.telefon)}</a></dd>` : ''}${post ? `<dt>E-Mail</dt><dd><a href="${esc(brief)}">${esc(K.email)}</a></dd>` : ''}</dl>` : '') + '</div>';
   /* Unten rechts steht immer das Wichtigste: anrufen, sonst schreiben, sonst das PDF */
