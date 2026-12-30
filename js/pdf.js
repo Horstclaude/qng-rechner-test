@@ -1,7 +1,7 @@
 /* Zeichnet das Ergebnis auf eine A4-Seite. jsPDF wird erst beim Klick geladen. */
-import {werteAm, standText} from './stand.js';
-import {monatsHinweis, terminText} from './termin.js';
-import {ohneMiete, ohneQng, pruefliste} from './erklaerung.js';
+import {werteAm, standText} from './stand.js?v=0ad73850';
+import {monatsHinweis, terminText} from './termin.js?v=0ad73850';
+import {ohneMiete, ohneQng, pruefliste} from './erklaerung.js?v=0ad73850';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const vz = n => (n > 0.5 ? '+' : n < -0.5 ? '−' : '') + eur(Math.abs(n));
 let bereit;

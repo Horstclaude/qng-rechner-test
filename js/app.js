@@ -1,14 +1,14 @@
-import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js';
-import {werteAm, heute, datum, standText, alter} from './stand.js';
-import {lesePdf, zeigeSeite} from './expose.js';
-import {packe, entpacke, ZAHL} from './link.js';
-import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js';
-import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js';
-import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js';
-import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js';
-import {IMPRESSUM} from './makler.js';
-import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js';
-import {zeigeIntro} from './intro.js';
+import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=0ad73850';
+import {werteAm, heute, datum, standText, alter} from './stand.js?v=0ad73850';
+import {lesePdf, zeigeSeite} from './expose.js?v=0ad73850';
+import {packe, entpacke, ZAHL} from './link.js?v=0ad73850';
+import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=0ad73850';
+import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=0ad73850';
+import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js?v=0ad73850';
+import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=0ad73850';
+import {IMPRESSUM} from './makler.js?v=0ad73850';
+import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=0ad73850';
+import {zeigeIntro} from './intro.js?v=0ad73850';
 
 const $ = id => document.getElementById(id);
 const pct = n => n.toLocaleString('de-DE', {maximumFractionDigits: 2}) + ' %';
@@ -70,6 +70,7 @@ function zeige(ziel) {
   const k = /^k(\d)$/.exec(ziel), id = k ? 'kunde' : ziel;
   for (const s of document.querySelectorAll('.s')) s.hidden = s.id !== id;
   if (k) { $('kunde').dataset.schritt = k[1]; zeichne(); }
+  if (ziel === 'k3') bereitePdf();
   if (ziel === 'm1') zeichnePrinzip();
   if (ziel === 'm3') zeichneLink();
   if (ziel === 'anl') ladeAnleitung();
@@ -381,7 +382,7 @@ function zeichneBerater() {
     (tel || post ? `<dl class="daten"><dt class="fett">Kontaktdaten</dt><dd></dd>${tel ? `<dt>Mobil</dt><dd><a href="${esc(anruf)}">${esc(K.telefon)}</a></dd>` : ''}${post ? `<dt>E-Mail</dt><dd><a href="${esc(brief)}">${esc(K.email)}</a></dd>` : ''}</dl>` : '') + '</div>';
   /* Unten rechts steht immer das Wichtigste: anrufen, sonst schreiben, sonst das PDF */
   const h = document.createElement(tel || post ? 'a' : 'button'); h.className = 'btn';
-  if (tel || post) { h.href = tel ? anruf : brief; h.textContent = tel ? 'Berater anrufen' : 'E-Mail schreiben'; } else { h.type = 'button'; h.id = 'pdf2'; h.textContent = 'PDF herunterladen'; h.onclick = pdf; }
+  if (tel || post) { h.href = tel ? anruf : brief; h.textContent = tel ? 'Berater anrufen' : 'E-Mail schreiben'; } else { h.type = 'button'; h.id = 'pdf2'; h.textContent = 'PDF herunterladen'; h.onclick = () => $('pdf').click(); }
   haupt.replaceWith(h); haupt = h;
 }
 zeichneBerater();
@@ -452,28 +453,31 @@ for (const t of ['dragover', 'drop']) window.addEventListener(t, x => { if (x.da
 $('vonhand').onclick = () => { if (gesperrt()) return; umQuelle = 'auto'; melde(); oeffne(ANNAHMEN, true); };
 $('beispiel').onclick = () => { if (gesperrt()) return; umQuelle = 'hand'; melde('melde', 'Beispielobjekt', ['Das sind Musterzahlen, kein echtes Angebot.']); oeffne({...ANNAHMEN, ...BEISPIEL}); };
 $('leeren').onclick = () => { begonnen = false; umQuelle = 'auto'; melde(); setze(ANNAHMEN); geh('m1'); };
-/* Ergebnis als PDF. Es öffnet sich groß in einem eigenen Tab, mit Zoom, Drucken und Speichern vom Browser.
-   Kann der Browser PDFs nicht selbst zeigen oder sperrt er den Tab, kommt die eigene Vorschau. */
-async function pdf() {
-  const tab = navigator.pdfViewerEnabled === false ? null : window.open('', '_blank'); /* sofort beim Tippen, sonst sperrt der Browser */
-  if (!tab) return schau();
-  try { tab.document.title = 'PDF wird erstellt …'; tab.document.body.textContent = 'PDF wird erstellt …'; } catch { /* nur Beiwerk */ }
-  const s = $('pdfstatus'), knoepfe = ['pdf', 'pdf2'].map($).filter(Boolean);
-  knoepfe.forEach(b => { b.disabled = true; }); s.textContent = 'PDF wird erstellt …';
+/* Ergebnis als PDF. Es entsteht schon, wenn das Ergebnis aufgeht. Der Knopf ist dann ein normaler Link in einen neuen Tab:
+   Den sperrt kein Browser, und das Handy muss nicht im Hintergrund weiterrechnen. */
+let pdfNr = 0;
+async function bereitePdf() {
+  const nr = ++pdfNr, k = $('pdf'); k.removeAttribute('href'); $('pdfstatus').textContent = '';
   try {
-    const {alsDatei} = await import('./pdf.js'), {adresse, name} = await alsDatei(letztes, MAKLER);
-    tab.location.replace(adresse);
-    const a = document.createElement('a'); a.href = adresse; a.download = name; a.className = 'link'; a.textContent = 'Als Datei speichern';
-    s.replaceChildren('Das PDF ist in einem neuen Tab geöffnet. ', a);
-  } catch (e) { console.error(e); tab.close(); s.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
-  knoepfe.forEach(b => { b.disabled = false; });
+    const {alsDatei} = await import('./pdf.js?v=0ad73850'), {adresse, name} = await alsDatei(letztes, MAKLER);
+    if (nr !== pdfNr) { URL.revokeObjectURL(adresse); return; } /* inzwischen anders gerechnet */
+    k.href = adresse; k.dataset.name = name;
+  } catch (e) { console.error(e); }
 }
-$('pdf').onclick = pdf;
+/* Diese zeigen kein PDF im neuen Tab: manche Android-Browser, Fenster in anderen Apps, Rechner auf dem Startbildschirm */
+const ohneTab = () => navigator.pdfViewerEnabled === false || navigator.standalone === true || (/iPhone|iPad/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent));
+$('pdf').addEventListener('click', x => {
+  const k = $('pdf');
+  if (!k.href || ohneTab()) { x.preventDefault(); schau(); return; }
+  const a = document.createElement('a'); a.href = k.href; a.download = k.dataset.name; a.className = 'link'; a.textContent = 'Als Datei speichern';
+  $('pdfstatus').replaceChildren('Das PDF öffnet sich in einem neuen Tab. ', a);
+});
+$('pdf').addEventListener('keydown', x => { if (x.key === ' ' || (x.key === 'Enter' && !$('pdf').href)) { x.preventDefault(); $('pdf').click(); } });
 /* PDF anschauen: dieselbe Seite, gleich hier. Antippen vergrößert. */
 async function schau() {
   const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
   try {
-    const {baue} = await import('./pdf.js'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
+    const {baue} = await import('./pdf.js?v=0ad73850'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Vorschau vom PDF'); b.replaceChildren(c); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
   } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte speichern Sie das PDF.'; }
 }
@@ -484,14 +488,14 @@ $('schaubild').onclick = x => {
 };
 $('schauzu').onclick = () => $('schau').close();
 $('schaupdf').onclick = async () => {
-  try { await (await import('./pdf.js')).sichere(letztes, MAKLER); $('schau').close(); }
+  try { await (await import('./pdf.js?v=0ad73850')).sichere(letztes, MAKLER); $('schau').close(); }
   catch (e) { console.error(e); $('schaut').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
 };
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
   const z = $('anlinhalt'); if (z.childElementCount) return;
-  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
+  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=0ad73850')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
   catch (e) { z.textContent = 'Die Anleitung lässt sich gerade nicht laden.'; }
 }
 
