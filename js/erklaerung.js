@@ -1,7 +1,7 @@
 /* Texte, die von der Wohnung abhängen: was QNG ist, welche Förderungen es gibt, worauf es ankommt.
    Bewusst einfach und ohne Paragrafen. */
-import {GRENZE_QM, linearSatz} from './rechnen.js?v=8f51ddf1';
-import {terminText} from './termin.js?v=8f51ddf1';
+import {GRENZE_QM, linearSatz} from './rechnen.js?v=cae97dc6';
+import {terminText} from './termin.js?v=cae97dc6';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const pct = n => n.toLocaleString('de-DE') + ' %';
 
@@ -52,7 +52,7 @@ export function pruefliste(o, e) {
   ].filter(Boolean);
 }
 
-/* Was die Balken ohne und mit Siegel zeigen, für den Bildschirm und das PDF. Nur mit Sonderabschreibung. */
+/* Was die Balken ohne und mit Siegel zeigen. Steht im PDF, nur mit Sonderabschreibung. */
 export function siegelText(v, e) {
   const {mit, ohne} = e, son = mit.rows[0].son;
   return {

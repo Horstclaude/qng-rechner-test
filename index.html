@@ -10,8 +10,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>QNG-Steuerrechner</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231e2a78'/%3E%3Cpath d='M7 25V14l9-7 9 7v11z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=8f51ddf1">
-<link rel="stylesheet" href="intro.css?v=8f51ddf1">
+<link rel="stylesheet" href="style.css?v=cae97dc6">
+<link rel="stylesheet" href="intro.css?v=cae97dc6">
 </head>
 <body>
 <p class="entwurf" id="entwurf" hidden>Entwurf: Angaben noch nicht bestätigt</p>
@@ -149,13 +149,12 @@
     <div class="fuss k s2"><button type="button" class="btn" id="zumergebnis" data-zu="k3">Ergebnis ansehen</button></div>
 
     <div class="info k s3" id="monatshinweis" hidden></div>
-    <section class="k s3 falten" id="siegelteil"><details id="vergleich"><summary id="vh"></summary><div class="teil"><p class="fett" id="vtitel"></p><div class="paarb" id="vgl"></div><div class="vtext" id="vtext"></div></div></details></section>
+    <section class="k s3 falten" id="linienteil"><details id="dlinie"><summary>So wächst Ihre Ersparnis</summary><div class="teil"><p>Ihre Steuerersparnis zusammengezählt, in Euro.</p><div class="linie10" id="linie" role="slider" tabindex="0" aria-label="Jahr auswählen" aria-valuemin="1" aria-valuemax="10"></div><p class="mut" id="jlead"></p></div></details></section>
     <section class="teil k s3"><h2 class="linie">Details als PDF</h2>
       <div class="vorschau"><div class="blatt" id="pdfbild" aria-hidden="true"></div><div><a class="btn" id="pdf" role="button" tabindex="0" target="_blank">PDF herunterladen</a></div></div><p class="mut" id="pdfstatus" role="status"></p></section>
     <section class="k s3 falten">
       <details id="dchk"><summary>Darauf kommt es an</summary><ul class="haken" id="chk"></ul></details>
       <details><summary id="steuerh"></summary><dl class="daten" id="steuerzeilen"></dl></details>
-      <details id="dlinie"><summary>So wächst Ihre Ersparnis</summary><div class="teil"><p>Ihre Steuerersparnis zusammengezählt, in Euro.</p><div class="linie10" id="linie" role="slider" tabindex="0" aria-label="Jahr auswählen" aria-valuemin="1" aria-valuemax="10"></div><p class="mut" id="jlead"></p></div></details>
       <details><summary>Alle Zahlen als Tabelle</summary><div><div class="scroll" tabindex="0"><table id="tab"></table></div><p class="mut">Überschuss = Miete und Steuerersparnis minus Rate. Ein Minus zahlen Sie dazu. Verwaltung und Reparaturen sind nicht eingerechnet.</p></div></details>
       <details><summary>So wurde gerechnet</summary><div id="annahmen"></div></details>
     </section>
@@ -170,5 +169,5 @@
   <form method="dialog"><button class="btn">Schließen</button></form></dialog>
 <dialog id="schau" aria-labelledby="schauh"><h2 id="schauh" class="linie">Ihr Ergebnis als PDF</h2><div class="seite" id="schaubild" tabindex="0"></div><p class="mut" id="schaut" role="status"></p><div class="schauknoepfe"><button type="button" class="btn zwei" id="schauzu">Schließen</button><button type="button" class="btn" id="schaupdf">Herunterladen</button></div></dialog>
 <noscript><p class="inhalt">Bitte JavaScript einschalten, damit der Rechner funktioniert.</p></noscript>
-<script type="module" src="js/app.js?v=8f51ddf1"></script>
+<script type="module" src="js/app.js?v=cae97dc6"></script>
 </body></html>

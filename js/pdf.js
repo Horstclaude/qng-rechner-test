@@ -1,8 +1,8 @@
 /* Zeichnet das Ergebnis auf zwei A4-Seiten: vorne Ergebnis, Siegel und die wachsende Linie, hinten worauf es ankommt und die fünf Schritte. jsPDF wird erst beim Klick geladen. */
-import {werteAm, standText} from './stand.js?v=8f51ddf1';
-import {monatsHinweis, terminText} from './termin.js?v=8f51ddf1';
-import {WUNSCH, ohneMiete, ohneQng, pruefliste, siegelText} from './erklaerung.js?v=8f51ddf1';
-import {achse, bisJahr, steigungen} from './bilder.js?v=8f51ddf1';
+import {werteAm, standText} from './stand.js?v=cae97dc6';
+import {monatsHinweis, terminText} from './termin.js?v=cae97dc6';
+import {WUNSCH, ohneMiete, ohneQng, pruefliste, siegelText} from './erklaerung.js?v=cae97dc6';
+import {achse, bisJahr, steigungen} from './bilder.js?v=cae97dc6';
 const eur = n => Math.round(n).toLocaleString('de-DE') + ' €';
 const vz = n => (n > 0.5 ? '+' : n < -0.5 ? '−' : '') + eur(Math.abs(n));
 /* Symbole für die fünf Schritte, 24 x 24 Einheiten. Zahlenreihen sind Linienzüge x, y, x, y …; {k: [x, y, Radius]} ist ein Kreis.

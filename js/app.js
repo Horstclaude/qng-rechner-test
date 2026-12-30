@@ -1,14 +1,14 @@
-import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=8f51ddf1';
-import {werteAm, heute, datum, standText, alter} from './stand.js?v=8f51ddf1';
-import {lesePdf, zeigeSeiten} from './expose.js?v=8f51ddf1';
-import {packe, entpacke, ZAHL} from './link.js?v=8f51ddf1';
-import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=8f51ddf1';
-import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=8f51ddf1';
-import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste, siegelText} from './erklaerung.js?v=8f51ddf1';
-import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=8f51ddf1';
-import {IMPRESSUM} from './makler.js?v=8f51ddf1';
-import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=8f51ddf1';
-import {zeigeIntro} from './intro.js?v=8f51ddf1';
+import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js?v=cae97dc6';
+import {werteAm, heute, datum, standText, alter} from './stand.js?v=cae97dc6';
+import {lesePdf, zeigeSeiten} from './expose.js?v=cae97dc6';
+import {packe, entpacke, ZAHL} from './link.js?v=cae97dc6';
+import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js?v=cae97dc6';
+import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js?v=cae97dc6';
+import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js?v=cae97dc6';
+import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js?v=cae97dc6';
+import {IMPRESSUM} from './makler.js?v=cae97dc6';
+import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js?v=cae97dc6';
+import {zeigeIntro} from './intro.js?v=cae97dc6';
 
 const $ = id => document.getElementById(id);
 const pct = n => n.toLocaleString('de-DE', {maximumFractionDigits: 2}) + ' %';
@@ -70,7 +70,7 @@ function zeige(ziel) {
   const k = /^k(\d)$/.exec(ziel), id = k ? 'kunde' : ziel;
   for (const s of document.querySelectorAll('.s')) s.hidden = s.id !== id;
   if (k) { $('kunde').dataset.schritt = k[1]; zeichne(); }
-  if (ziel === 'k2') import('./pdf.js?v=8f51ddf1').then(p => p.lade()).catch(() => {}); /* schon laden, damit das PDF gleich bereit ist */
+  if (ziel === 'k2') import('./pdf.js?v=cae97dc6').then(p => p.lade()).catch(() => {}); /* schon laden, damit das PDF gleich bereit ist */
   if (ziel === 'k3') bereitePdf();
   if (ziel === 'm1') zeichnePrinzip();
   if (ziel === 'm3') zeichneLink();
@@ -336,16 +336,6 @@ function zeichne() {
     S.rows.map(x => `<tr><td>${x.y}${teil && x.y === 1 ? ` (${S.monate} Mon.)` : ''}</td><td>${eur(x.miete)}</td><td>${eur(x.zinsen)}</td><td>${eur(x.tilg)}</td><td>${eur(x.afa + x.son)}</td>${c(x.spar)}${c(x.cfn)}</tr>`).join('') +
     `<tr><td>Summe</td><td>${eur(sum('miete'))}</td><td>${eur(sum('zinsen'))}</td><td>${eur(sum('tilg'))}</td><td>${eur(sum('afa') + sum('son'))}</td>${c(sum('spar'))}${c(sum('cfn'))}</tr></tbody>`;
 
-  /* Ohne Sonderabschreibung bleibt vom Siegel nur der günstigere Kredit. Balken würden dann in die Irre führen. */
-  const sonder = e.mit.unter && v.ba, mx = Math.max(e.ohne.spar10, e.mit.spar10, 1);
-  $('vergleich').hidden = e.status !== 'ok'; $('vgl').hidden = !sonder;
-  $('vh').textContent = v.qng ? `Das Siegel bringt Ihnen ${eur(e.vorteil)}` : `Mit QNG-Siegel wären es ${eur(e.vorteil)} mehr`;
-  $('vgl').innerHTML = [['Ohne Siegel', e.ohne.spar10], ['Mit Siegel', e.mit.spar10, true]].map(([t, n, an]) => `<div${an ? ' class="an"' : ''}><p>${t}<b>${eur(n)}</b></p><i style="width:${Math.max(.5, n / mx * 100)}%"></i></div>`).join('');
-  const st = siegelText(v, e);
-  $('vtitel').hidden = !sonder; $('vtitel').textContent = st.titel;
-  $('vtext').innerHTML = sonder ? `<p>${st.start}</p>${st.punkte.length ? `<p>${st.dazu}</p>` : ''}${st.punkte.map(([n, was, x]) => `<p><b>${eur(n)} ${was}</b><br>${x}</p>`).join('')}<p><b>${st.summe}</b></p>`
-    : `<p>In 10 Jahren unterm Strich. Die Sonderabschreibung entfällt bei diesem Objekt. ${v.qng ? 'Vom Siegel bleibt' : 'Von einem Siegel bliebe'} nur der günstigere KfW-Kredit.</p>`;
-
   $('chk').innerHTML = pruefliste(o, e).map(([k, t]) => `<li>${icon(k)}<span>${t}</span></li>`).join('');
   $('pdfbild').innerHTML = `<b>Ihr Steuervorteil</b><i></i>${ring(r.spar, r.t0).split('<div')[0]}${'<i></i>'.repeat(5)}`;
 
@@ -462,7 +452,7 @@ let pdfNr = 0;
 async function bereitePdf() {
   const nr = ++pdfNr, k = $('pdf'); k.removeAttribute('href'); $('pdfstatus').textContent = '';
   try {
-    const {alsDatei} = await import('./pdf.js?v=8f51ddf1'), {adresse, name} = await alsDatei(letztes, MAKLER);
+    const {alsDatei} = await import('./pdf.js?v=cae97dc6'), {adresse, name} = await alsDatei(letztes, MAKLER);
     if (nr !== pdfNr) { URL.revokeObjectURL(adresse); return; } /* inzwischen anders gerechnet */
     k.href = adresse; k.dataset.name = name;
   } catch (e) { console.error(e); }
@@ -480,7 +470,7 @@ $('pdf').addEventListener('keydown', x => { if (x.key === ' ' || (x.key === 'Ent
 async function schau() {
   const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
   try {
-    const {baue} = await import('./pdf.js?v=8f51ddf1'), cs = await zeigeSeiten((await baue(letztes, MAKLER)).output('arraybuffer'));
+    const {baue} = await import('./pdf.js?v=cae97dc6'), cs = await zeigeSeiten((await baue(letztes, MAKLER)).output('arraybuffer'));
     cs.forEach((c, i) => { c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Vorschau vom PDF, Seite ${i + 1}`); }); b.replaceChildren(...cs); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
   } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte speichern Sie das PDF.'; }
 }
@@ -490,14 +480,14 @@ $('schaubild').onclick = x => {
 };
 $('schauzu').onclick = () => $('schau').close();
 $('schaupdf').onclick = async () => {
-  try { await (await import('./pdf.js?v=8f51ddf1')).sichere(letztes, MAKLER); $('schau').close(); }
+  try { await (await import('./pdf.js?v=cae97dc6')).sichere(letztes, MAKLER); $('schau').close(); }
   catch (e) { console.error(e); $('schaut').textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
 };
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
   const z = $('anlinhalt'); if (z.childElementCount) return;
-  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=8f51ddf1')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
+  try { const d = new DOMParser().parseFromString(await (await fetch('anleitung.html?v=cae97dc6')).text(), 'text/html'); z.replaceChildren(...d.getElementById('inhalt').children); }
   catch (e) { z.textContent = 'Die Anleitung lässt sich gerade nicht laden.'; }
 }
 

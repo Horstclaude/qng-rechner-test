@@ -1,6 +1,6 @@
 /* Liest ein Exposé mit bekanntem Aufbau nach festen Regeln. Alles passiert im Browser. */
-import {bundesland} from './plz.js?v=8f51ddf1';
-import {liesTermin, pruefeTermin, terminText} from './termin.js?v=8f51ddf1';
+import {bundesland} from './plz.js?v=cae97dc6';
+import {liesTermin, pruefeTermin, terminText} from './termin.js?v=cae97dc6';
 
 const zahl = s => parseFloat(s.replace(/\./g, '').replace(',', '.'));
 
