@@ -3,10 +3,10 @@ import {werteAm, heute, datum, standText, alter} from './stand.js';
 import {lesePdf} from './expose.js';
 import {packe, entpacke, ZAHL} from './link.js';
 import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js';
-import {MAKLER} from './makler.js';
 import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js';
 import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js';
 import {eur, sgn, ring, linie, jahrBei, prinzip} from './bilder.js';
+import {MAKLER, angemeldet, anmelden, oeffne as oeffneTresor, linkSchluessel} from './zugang.js';
 import {zeigeIntro} from './intro.js';
 
 const $ = id => document.getElementById(id);
@@ -39,7 +39,29 @@ const reihen = l => l.filter(Boolean).map(([a, b, f]) => `<dt${f ? ' class="fett
 
 /* ---------- Bildschirme: immer nur einer, die Zurück-Taste vom Handy funktioniert ---------- */
 const absaetze = l => l.map(t => `<p>${t}</p>`).join(''), punkte = l => l.map(([t, s]) => `<li><b>${t}</b>${s}</li>`).join('');
+/* Ohne Passwort gibt es vom Makler-Teil nur Start, Anleitung und Impressum. Kundenlinks brauchen kein Passwort. */
+let schluessel = angemeldet(), frei = !!schluessel;
+const mitgebracht = schluessel || linkSchluessel(location.hash);
+if (mitgebracht) await oeffneTresor(mitgebracht);
+function gesperrt() {
+  if (frei) return false;
+  if (seite !== 'm1') geh('m1');
+  zeigePasswort('Bitte zuerst das Passwort eingeben.'); return true;
+}
+function zeichneSchloss() { $('anm').hidden = frei; $('schloss').hidden = true; $('m1').classList.toggle('zu', !frei); document.title = 'QNG-Steuerrechner' + (MAKLER.name ? ' · ' + MAKLER.name : ''); }
+function zeigePasswort(text = '') { $('anm').hidden = true; $('schloss').hidden = false; $('pwh').textContent = text; $('pw').focus(); }
+$('anm').onclick = () => zeigePasswort();
+$('schloss').addEventListener('submit', async x => {
+  x.preventDefault(); const b = $('pwok'), h = $('pwh'); b.disabled = true; h.textContent = ''; b.textContent = 'Moment …';
+  let text = 'Das Passwort stimmt nicht.';
+  schluessel = '';
+  try { schluessel = await anmelden($('pw').value); if (schluessel) await oeffneTresor(schluessel); } catch (e) { console.error(e); text = 'Dieser Browser kann das Passwort nicht prüfen. Bitte aktualisieren.'; }
+  b.disabled = false; b.textContent = 'Anmelden'; $('pw').value = '';
+  if (!schluessel) { h.textContent = text; $('pw').focus(); return; }
+  frei = true; zeichneBerater(); zeichneSchloss(); zeichneMenue(); $('datei').focus({preventScroll: true});
+});
 function zeige(ziel) {
+  if (!frei && ['m2', 'm3'].includes(ziel)) ziel = 'm1';
   if (ziel === 'k3' && selbst) ziel = 'k2'; /* Selbstnutzer: kein Ergebnis, auch nicht über Menü oder Zurück-Taste */
   if (ziel === 'm3' && !linkFertig()) ziel = begonnen ? 'm2' : 'm1';
   if (ziel === 'm2' && !begonnen) ziel = 'm1';
@@ -71,7 +93,7 @@ document.addEventListener('click', x => {
 function zeichneMenue() {
   const k = seite[0] === 'k', gibt = [], knopf = (ziel, text, zu) => gibt.push(`<button type="button" data-zu="${ziel}"${ziel === seite ? ' aria-current="page"' : ''}${zu ? ' disabled' : ''}>${text}</button>`);
   if (k) { knopf('k1', 'Anleitung'); knopf('k2', 'Ihre Angaben'); knopf('k3', 'Ergebnis', selbst); if (maklerModus) knopf('m3', 'Zurück zum Link'); }
-  else if (seite !== 'halt') { knopf('m1', 'Start'); knopf('m2', 'Objekt'); knopf('m3', 'Kundenlink', !linkFertig()); knopf('anl', 'Anleitung'); }
+  else if (seite !== 'halt') { knopf('m1', 'Start'); knopf('m2', 'Objekt', !frei); knopf('m3', 'Kundenlink', !linkFertig()); knopf('anl', 'Anleitung'); }
   $('menue').innerHTML = gibt.join('') + '<button type="button" data-imp>Impressum</button>';
   menue(false);
 }
@@ -127,7 +149,7 @@ function melde(wo, titel, zeilen = []) {
   if (wo === 'melde1') $(wo).scrollIntoView({block: 'center'});
 }
 async function nimm(file) {
-  if (!file || !maklerModus) return;
+  if (!file || !maklerModus || gesperrt()) return;
   if (seite !== 'm1') geh('m1');
   const b = $('dateibtn'); b.textContent = 'Exposé wird gelesen …'; melde();
   let r;
@@ -220,7 +242,7 @@ function zeichneLink() {
   $('minit').textContent = `${o.name}, gerechnet mit ${eur(v.zve)} Einkommen, ledig.`;
   const w = [...auffaellig(o), ...(o.miete === 0 ? ['Es sind 0 € Miete eingetragen. Ohne Vermietung gibt es diesen Steuervorteil nicht.'] : []), ...(e.status !== 'ok' ? [ohneQng(o, e.status) + ' Es gibt keine QNG-Vorteile, gerechnet wird trotzdem.'] : []), ...(alter() > 30 ? [`Zinsen und Steuerwerte sind vom ${datum(werteAm(o.am).ab)}. Bitte aktualisieren lassen.`] : [])];
   $('achtung').hidden = !w.length; $('achtung').innerHTML = w.map(t => `<p><b>Bitte prüfen:</b> ${esc(t)}</p>`).join('');
-  $('linkfeld').value = location.href.split('#')[0] + packe(o);
+  $('linkfeld').value = location.href.split('#')[0] + packe(o) + '&s=' + schluessel; /* s öffnet dem Kunden Name und Kontakt */
   $('linkfeld').hidden = $('wege').hidden = true;
   const text = `${o.name}: So viel Steuern sparen Sie mit diesem Objekt.`;
   $('wegwa').href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + $('linkfeld').value);
@@ -345,18 +367,23 @@ function zeichneJahr() {
 const waehle = j => { if (j !== jahr) { jahr = j; zeichneJahr(); } };
 
 /* ---------- Angaben des Maklers ---------- */
-document.title = 'QNG-Steuerrechner · ' + MAKLER.name;
-for (const e of document.querySelectorAll('[data-m]')) e.textContent = MAKLER[e.dataset.m];
-if (MAKLER.foto) { $('foto').src = MAKLER.foto; $('foto').alt = ''; $('foto').hidden = false; }
-$('entwurf').hidden = MAKLER.freigegeben;
 for (const e of document.querySelectorAll('[data-stand]')) e.textContent = standText(ausLink?.am || heute());
-const K = MAKLER.kontakt, tel = K.aktiv && K.telefon, post = K.aktiv && K.email;
-const anruf = 'tel:' + K.telefon.replace(/[^\d+]/g, ''), brief = `mailto:${K.email}?subject=${encodeURIComponent('Frage zu: ' + (ausLink?.name || 'QNG-Objekt'))}`;
-$('impinhalt').innerHTML = [...MAKLER.impressum, K.telefon && 'Telefon: ' + K.telefon, K.email && 'E-Mail: ' + K.email, ...MAKLER.impressumZusatz].filter(Boolean).map(esc).join('<br>');
-for (const e of document.querySelectorAll('.ansprech')) e.innerHTML = `<div class="teil"><h2 class="linie">Ich für Sie</h2>${MAKLER.foto ? `<img class="foto" src="${esc(MAKLER.foto)}" alt="${esc(MAKLER.name)}">` : ''}<p class="name">${esc(MAKLER.name)}</p><p>${esc(MAKLER.beruf)}</p>` +
-  (tel || post ? `<dl class="daten"><dt class="fett">Kontaktdaten</dt><dd></dd>${tel ? `<dt>Mobil</dt><dd><a href="${esc(anruf)}">${esc(K.telefon)}</a></dd>` : ''}${post ? `<dt>E-Mail</dt><dd><a href="${esc(brief)}">${esc(K.email)}</a></dd>` : ''}</dl>` : '') + '</div>';
-/* Unten rechts steht immer das Wichtigste: anrufen, sonst schreiben, sonst das PDF */
-$('haupttat').outerHTML = tel ? `<a class="btn" href="${esc(anruf)}">Berater anrufen</a>` : post ? `<a class="btn" href="${esc(brief)}">E-Mail schreiben</a>` : '<button type="button" class="btn" id="pdf2">PDF herunterladen</button>';
+let haupt = $('haupttat');
+function zeichneBerater() {
+  for (const e of document.querySelectorAll('[data-m]')) e.textContent = MAKLER[e.dataset.m];
+  if (MAKLER.foto) { $('foto').src = MAKLER.foto; $('foto').alt = ''; $('foto').hidden = false; }
+  $('entwurf').hidden = MAKLER.freigegeben;
+  const K = MAKLER.kontakt, tel = K.aktiv && K.telefon, post = K.aktiv && K.email;
+  const anruf = 'tel:' + K.telefon.replace(/[^\d+]/g, ''), brief = `mailto:${K.email}?subject=${encodeURIComponent('Frage zu: ' + (ausLink?.name || 'QNG-Objekt'))}`;
+  $('impinhalt').innerHTML = MAKLER.name ? MAKLER.impressum.map(esc).join('<br>') : maklerModus ? 'Die Angaben zum Anbieter sehen Sie nach der Anmeldung.' : 'Dieser Link enthält keine Angaben zum Anbieter. Bitte lassen Sie sich den Link noch einmal schicken.';
+  for (const e of document.querySelectorAll('.ansprech')) e.innerHTML = !MAKLER.name ? '' : `<div class="teil"><h2 class="linie">Ich für Sie</h2>${MAKLER.foto ? `<img class="foto" src="${esc(MAKLER.foto)}" alt="${esc(MAKLER.name)}">` : ''}<p class="name">${esc(MAKLER.name)}</p><p>${esc(MAKLER.beruf)}</p>` +
+    (tel || post ? `<dl class="daten"><dt class="fett">Kontaktdaten</dt><dd></dd>${tel ? `<dt>Mobil</dt><dd><a href="${esc(anruf)}">${esc(K.telefon)}</a></dd>` : ''}${post ? `<dt>E-Mail</dt><dd><a href="${esc(brief)}">${esc(K.email)}</a></dd>` : ''}</dl>` : '') + '</div>';
+  /* Unten rechts steht immer das Wichtigste: anrufen, sonst schreiben, sonst das PDF */
+  const h = document.createElement(tel || post ? 'a' : 'button'); h.className = 'btn';
+  if (tel || post) { h.href = tel ? anruf : brief; h.textContent = tel ? 'Berater anrufen' : 'E-Mail schreiben'; } else { h.type = 'button'; h.id = 'pdf2'; h.textContent = 'PDF herunterladen'; h.onclick = pdf; }
+  haupt.replaceWith(h); haupt = h;
+}
+zeichneBerater();
 
 /* ---------- Bedienung ---------- */
 for (const f of [$('objekt'), $('angaben')]) f.addEventListener('submit', x => x.preventDefault());
@@ -421,8 +448,8 @@ $('weiter').onclick = () => {
 $('datei').addEventListener('change', async x => { await nimm(x.target.files[0]); x.target.value = ''; });
 /* PDF ins Fenster ziehen. Ohne preventDefault würde der Browser es öffnen und alle Eingaben wären weg. */
 for (const t of ['dragover', 'drop']) window.addEventListener(t, x => { if (x.dataTransfer?.types.includes('Files')) { x.preventDefault(); if (t === 'drop') nimm(x.dataTransfer.files[0]); } });
-$('vonhand').onclick = () => { umQuelle = 'auto'; melde(); oeffne(ANNAHMEN, true); };
-$('beispiel').onclick = () => { umQuelle = 'hand'; melde('melde', 'Beispielobjekt', ['Das sind Musterzahlen, kein echtes Angebot.']); oeffne({...ANNAHMEN, ...BEISPIEL}); };
+$('vonhand').onclick = () => { if (gesperrt()) return; umQuelle = 'auto'; melde(); oeffne(ANNAHMEN, true); };
+$('beispiel').onclick = () => { if (gesperrt()) return; umQuelle = 'hand'; melde('melde', 'Beispielobjekt', ['Das sind Musterzahlen, kein echtes Angebot.']); oeffne({...ANNAHMEN, ...BEISPIEL}); };
 $('leeren').onclick = () => { begonnen = false; umQuelle = 'auto'; melde(); setze(ANNAHMEN); geh('m1'); };
 /* Ergebnis als PDF. Danach bleibt ein Link stehen, falls der Browser nichts von selbst lädt. */
 let pdfadresse;
@@ -437,7 +464,7 @@ async function pdf() {
   } catch (e) { console.error(e); s.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; }
   s.scrollIntoView({block: 'center'}); knoepfe.forEach(b => { b.disabled = false; });
 }
-for (const i of ['pdf', 'pdf2']) if ($(i)) $(i).onclick = pdf;
+$('pdf').onclick = pdf;
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {
@@ -450,6 +477,7 @@ async function ladeAnleitung() {
 history.scrollRestoration = 'manual';
 zeigeIntro(document.body); /* vor der ersten Seite, damit nichts aufblitzt */
 function halt(titel, text) { $('halth').textContent = titel; $('haltt').textContent = text; zeige('halt'); }
+zeichneSchloss();
 if (maklerModus) { setze(ANNAHMEN); zeige('m1'); }
 else if (defekt) halt('Dieser Link ist unvollständig.', 'Bitte lassen Sie sich den Link noch einmal schicken.');
 else zeige('k1');

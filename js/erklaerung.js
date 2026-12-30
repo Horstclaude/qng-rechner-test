@@ -7,7 +7,7 @@ const pct = n => n.toLocaleString('de-DE') + ' %';
 
 /* Makler und Kunde lesen dasselbe, nur die Anrede ist anders */
 export const wasIstQng = (kunde = true) => ['QNG ist das „Qualitätssiegel Nachhaltiges Gebäude“ des Bundes. Es zeigt, dass ein Neubau wenig Energie braucht und nachhaltig gebaut ist.',
-  `Der Staat will mehr solche Mietobjekte. Deshalb fördert er ${kunde ? 'Sie, wenn Sie eines kaufen und vermieten' : 'Ihren Kunden, wenn er eines kauft und vermietet'}.`];
+  `Der Staat will mehr solche Mietobjekte. Deshalb fördert er ${kunde ? 'Sie, wenn Sie' : 'die Käufer, wenn sie'} eines <b>kaufen und vermieten</b>.`];
 
 /* Nur die Förderungen, die es für diese Wohnung wirklich gibt: drei, zwei oder eine. S = gerechnete Variante */
 export function foerderungen(o, S, kunde = true) {
