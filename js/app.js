@@ -1,6 +1,6 @@
 import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js';
 import {werteAm, heute, datum, standText, alter} from './stand.js';
-import {lesePdf} from './expose.js';
+import {lesePdf, zeigeSeite} from './expose.js';
 import {packe, entpacke, ZAHL} from './link.js';
 import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js';
 import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js';
@@ -466,6 +466,20 @@ async function pdf() {
   s.scrollIntoView({block: 'center'}); knoepfe.forEach(b => { b.disabled = false; });
 }
 $('pdf').onclick = pdf;
+/* PDF anschauen: dieselbe Seite wie beim Herunterladen, gleich hier. Antippen vergrößert. */
+$('pdfan').onclick = async () => {
+  const b = $('schaubild'), t = $('schaut'); b.replaceChildren(); b.classList.remove('gross'); t.textContent = 'PDF wird erstellt …'; $('schau').showModal();
+  try {
+    const {baue} = await import('./pdf.js'), c = await zeigeSeite((await baue(letztes, MAKLER)).output('arraybuffer'));
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Vorschau vom PDF'); b.replaceChildren(c); t.textContent = 'Zum Vergrößern auf die Seite tippen.';
+  } catch (e) { console.error(e); t.textContent = 'Das hat nicht geklappt. Bitte laden Sie das PDF herunter.'; }
+};
+$('schaubild').onclick = x => {
+  const b = $('schaubild'), r = b.getBoundingClientRect(), px = (x.clientX - r.left) / r.width, py = (x.clientY - r.top + b.scrollTop) / b.scrollHeight;
+  if (b.classList.toggle('gross')) b.scrollTo(px * b.scrollWidth - r.width / 2, py * b.scrollHeight - r.height / 2);
+};
+$('schauzu').onclick = () => $('schau').close();
+$('schaupdf').onclick = () => { $('schau').close(); pdf(); };
 window.addEventListener('focus', () => { if (seite === 'm3') zeichneLink(); });
 
 async function ladeAnleitung() {

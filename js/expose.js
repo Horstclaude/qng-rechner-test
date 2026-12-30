@@ -112,10 +112,22 @@ export function lies(text) {
   return {erkannt, werte: o, hinweise};
 }
 
-/* PDF öffnen und die ersten Seiten lesen. pdf.js wird erst geladen, wenn man es braucht. */
-export async function lesePdf(file) {
+async function pdfLeser() {
   const L = await import('../vendor/pdf.min.mjs');
   L.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
+  return L;
+}
+/* Erste Seite eines PDFs als Bild, breit genug zum Vergrößern. Klappt auch dort, wo das Handy PDFs nur herunterlädt. */
+export async function zeigeSeite(daten, breite = 1600) {
+  const d = await (await pdfLeser()).getDocument({data: new Uint8Array(daten), verbosity: 0}).promise;
+  try {
+    const s = await d.getPage(1), v = s.getViewport({scale: breite / s.getViewport({scale: 1}).width}), c = document.createElement('canvas');
+    c.width = v.width; c.height = v.height; await s.render({canvasContext: c.getContext('2d'), viewport: v}).promise; return c;
+  } finally { d.loadingTask?.destroy?.(); }
+}
+/* PDF öffnen und die ersten Seiten lesen. pdf.js wird erst geladen, wenn man es braucht. */
+export async function lesePdf(file) {
+  const L = await pdfLeser();
   const aufgabe = L.getDocument({data: new Uint8Array(await file.arrayBuffer()), verbosity: 0});
   try {
     const pdf = await aufgabe.promise;

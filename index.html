@@ -124,7 +124,10 @@
   <div class="inhalt">
     <p class="info k s1 s3" id="vermieten" hidden></p>
     <div class="info k s1 s3" id="statushinweis" hidden></div>
-    <section class="teil k s1"><h2 class="linie">Was ist QNG?</h2><div class="qngtext" id="qngk"></div></section>
+    <section class="teil k s1"><h2 class="linie">QNG einfach erklärt</h2><div class="qngtext" id="qngk"></div><div>
+      <details><summary>Warum spart es Steuern?</summary><p>Vermieter dürfen jedes Jahr einen Teil der Gebäudekosten abschreiben. Mit Siegel kommt vier Jahre lang eine Sonderabschreibung von je 5 % dazu.</p></details>
+      <details><summary>Was bringt die KfW?</summary><p>Mit Siegel gibt es bis zu 150.000 € günstigen Kredit je Wohnung. Das ist kein Zuschuss, Sie zahlen ihn zurück. Der Antrag muss vor dem Kaufvertrag gestellt werden.</p></details>
+      <details><summary>Was muss ich beachten?</summary><p>Sie müssen das Objekt mindestens 10 Jahre vermieten. Sonst wird die Sonderabschreibung rückwirkend gestrichen. Nach vier Jahren sinkt die Ersparnis.</p></details></div></section>
     <section class="teil k s1"><h2 class="linie">Das bringt es Ihnen</h2><ul class="punkte" id="vorteilek"></ul></section>
     <section class="teil k s1"><h2 class="linie">So funktioniert der Rechner</h2><ol class="prinzip" id="schrittek"></ol></section>
     <section class="teil k s1"><h2 class="linie">Ihr Objekt</h2><dl class="daten" id="objektzeile"></dl><div>
@@ -147,20 +150,15 @@
 
     <div class="info k s3" id="monatshinweis" hidden></div>
     <section class="teil k s3"><h2 class="linie">Details als PDF</h2>
-      <div class="vorschau"><div class="blatt" id="pdfbild" aria-hidden="true"></div><div><p>Ihr Ergebnis auf einer Seite: Kreisdiagramm, alle Zahlen und worauf es ankommt.</p><button type="button" class="btn" id="pdf">PDF herunterladen</button></div></div><p class="mut" id="pdfstatus" role="status"></p></section>
+      <div class="vorschau"><div class="blatt" id="pdfbild" aria-hidden="true"></div><div><p>Ihr Ergebnis auf einer Seite: Kreisdiagramm, alle Zahlen und worauf es ankommt.</p><button type="button" class="btn" id="pdf">PDF herunterladen</button><button type="button" class="btn zwei" id="pdfan">PDF anschauen</button></div></div><p class="mut" id="pdfstatus" role="status"></p></section>
     <section class="k s3 falten">
       <details id="dchk"><summary>Darauf kommt es an</summary><ul class="haken" id="chk"></ul></details>
       <details><summary id="steuerh"></summary><dl class="daten" id="steuerzeilen"></dl></details>
       <details id="dlinie"><summary>So wächst Ihre Ersparnis</summary><div class="teil"><p>Ihre Steuerersparnis zusammengezählt, in Euro.</p><div class="linie10" id="linie" role="slider" tabindex="0" aria-label="Jahr auswählen" aria-valuemin="1" aria-valuemax="10"></div><p class="mut" id="jlead"></p></div></details>
       <details><summary>Alle Zahlen als Tabelle</summary><div><div class="scroll" tabindex="0"><table id="tab"></table></div><p class="mut">Überschuss = Miete und Steuerersparnis minus Rate. Ein Minus zahlen Sie dazu. Verwaltung und Reparaturen sind nicht eingerechnet.</p></div></details>
       <details id="vergleich"><summary id="vh"></summary><div class="teil"><div class="paarb" id="vgl"></div><p class="mut" id="vtext"></p></div></details>
+      <details><summary>So wurde gerechnet</summary><div id="annahmen"></div></details>
     </section>
-    <section class="teil k s3"><h2 class="linie">QNG einfach erklärt</h2><div>
-      <details><summary>Was ist QNG?</summary><p>Das „Qualitätssiegel Nachhaltiges Gebäude“ des Bundes. Es zeigt, dass ein Neubau wenig Energie braucht und nachhaltig gebaut ist.</p></details>
-      <details><summary>Warum spart es Steuern?</summary><p>Vermieter dürfen jedes Jahr einen Teil der Gebäudekosten abschreiben. Mit Siegel kommt vier Jahre lang eine Sonderabschreibung von je 5 % dazu.</p></details>
-      <details><summary>Was bringt die KfW?</summary><p>Mit Siegel gibt es bis zu 150.000 € günstigen Kredit je Wohnung. Das ist kein Zuschuss, Sie zahlen ihn zurück. Der Antrag muss vor dem Kaufvertrag gestellt werden.</p></details>
-      <details><summary>Was muss ich beachten?</summary><p>Sie müssen das Objekt mindestens 10 Jahre vermieten. Sonst wird die Sonderabschreibung rückwirkend gestrichen. Nach vier Jahren sinkt die Ersparnis.</p></details>
-      <details><summary>So wurde gerechnet</summary><div id="annahmen"></div></details></div></section>
     <div class="ansprech k s3"></div>
     <div class="fz k s1 s3"><div><span>QNG-Steuerrechner</span><span data-stand></span></div>Unverbindliche Beispielrechnung. Sie ersetzt keine Steuer- oder Finanzierungsberatung. Über die Voraussetzungen entscheidet das Finanzamt. <button type="button" class="link klein" data-imp>Impressum und Datenschutz</button></div>
   </div>
@@ -170,6 +168,7 @@
 <dialog id="imp" aria-labelledby="imph"><h2 id="imph" class="linie">Impressum</h2><div id="impinhalt"></div>
   <h2 class="linie">Datenschutz</h2><p>Der Rechner läuft in Ihrem Browser. Einkommen, Eigenkapital und Exposés werden nicht übertragen und nicht gespeichert. Es gibt keine Cookies und keine Statistik. Beim Aufruf verarbeitet der Hosting-Anbieter technisch nötige Daten wie Ihre IP-Adresse, damit die Seite angezeigt wird.</p><p>Die Daten des Objekts stehen im Link. Wer den Link hat, kann sie sehen.</p>
   <form method="dialog"><button class="btn">Schließen</button></form></dialog>
+<dialog id="schau" aria-labelledby="schauh"><h2 id="schauh" class="linie">Ihr Ergebnis als PDF</h2><div class="seite" id="schaubild" tabindex="0"></div><p class="mut" id="schaut" role="status"></p><div class="schauknoepfe"><button type="button" class="btn zwei" id="schauzu">Schließen</button><button type="button" class="btn" id="schaupdf">Herunterladen</button></div></dialog>
 <noscript><p class="inhalt">Bitte JavaScript einschalten, damit der Rechner funktioniert.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body></html>
