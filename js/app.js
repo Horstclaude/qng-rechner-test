@@ -2,7 +2,7 @@ import {BL, BASIS, ergebnis, status, linearSatz} from './rechnen.js';
 import {werteAm, heute, datum, standText, alter} from './stand.js';
 import {lesePdf} from './expose.js';
 import {packe, entpacke, ZAHL} from './link.js';
-import {lese, pruefe, auffaellig, STUFEN, reglerEnde, zuStellung, zuEinkommen} from './eingabe.js';
+import {lese, pruefe, auffaellig, STUFEN, reglerEnde, wachse, zuStellung, zuEinkommen} from './eingabe.js';
 import {MAKLER} from './makler.js';
 import {MONATE, jahreZurWahl, vorschlag, pruefeTermin, terminText, monatsHinweis} from './termin.js';
 import {wasIstQng, foerderungen, ohneMiete, ohneQng, SCHRITTE, pruefliste} from './erklaerung.js';
@@ -28,6 +28,7 @@ const BEISPIEL = {name: 'Beispielobjekt', bl: 'NW', kp: 400000, wf: 70, miete: 9
 let ausLink = entpacke(location.hash); /* auch gesetzt, wenn der Makler „Als Kunde ansehen“ antippt */
 /* Ein kaputter Kundenlink darf dem Kunden nicht die Makler-Ansicht zeigen */
 const defekt = !ausLink && location.hash.length > 1, maklerModus = !ausLink && !defekt;
+let selbst = false, mieteK = ausLink?.miete ?? 0; /* Kunde: zieht selbst ein? Miete vom Makler, der Kunde darf sie ändern */
 let letztes = null, begonnen = false, beruehrt = false, seite = '', zeit = 1, jahr = 1;
 let dabei = new Set(); /* Felder, die beim Öffnen schon stimmten. Sie stehen nur als Liste da. */
 let umQuelle = 'auto'; /* auto = vom Gerät vorgeschlagen, expose = aus dem PDF, hand = selbst eingetragen oder bestätigt */
@@ -39,6 +40,7 @@ const reihen = l => l.filter(Boolean).map(([a, b, f]) => `<dt${f ? ' class="fett
 /* ---------- Bildschirme: immer nur einer, die Zurück-Taste vom Handy funktioniert ---------- */
 const absaetze = l => l.map(t => `<p>${t}</p>`).join(''), punkte = l => l.map(([t, s]) => `<li><b>${t}</b>${s}</li>`).join('');
 function zeige(ziel) {
+  if (ziel === 'k3' && selbst) ziel = 'k2'; /* Selbstnutzer: kein Ergebnis, auch nicht über Menü oder Zurück-Taste */
   if (ziel === 'm3' && !linkFertig()) ziel = begonnen ? 'm2' : 'm1';
   if (ziel === 'm2' && !begonnen) ziel = 'm1';
   seite = ziel;
@@ -59,7 +61,7 @@ window.addEventListener('hashchange', () => location.reload());
 document.addEventListener('click', x => {
   const b = x.target.closest('[data-zu],[data-zurueck],[data-imp]'); if (!b) return;
   /* Der Ring vor dem Ergebnis: nur beim Knopf „Ergebnis ansehen“, nicht im Menü oder bei „Zurück“ */
-  if (seite === 'k2' && b.matches('.btn[data-zu=k3]')) zeigeIntro(document.body, {immer: true, name: 'Ihr Ergebnis', zeile: '', tempo: 1.6});
+  if (seite === 'k2' && b.matches('.btn[data-zu=k3]')) zeigeIntro(document.body, {immer: true, name: 'Ihr Ergebnis', zeile: 'des QNG-Steuerrechners', tempo: 1.6});
   /* „Wohnung“ im Menü, bevor es eine gibt: leer anfangen */
   if (b.dataset.zu === 'm2' && !begonnen) $('vonhand').click(); else if (b.dataset.zu) geh(b.dataset.zu); else if (b.dataset.zurueck) zurueck(b.dataset.zurueck);
   else $('imp').showModal();
@@ -68,7 +70,7 @@ document.addEventListener('click', x => {
 /* ---------- Kopfleiste mit Menü: Makler und Kunde haben je ihre Seiten ---------- */
 function zeichneMenue() {
   const k = seite[0] === 'k', gibt = [], knopf = (ziel, text, zu) => gibt.push(`<button type="button" data-zu="${ziel}"${ziel === seite ? ' aria-current="page"' : ''}${zu ? ' disabled' : ''}>${text}</button>`);
-  if (k) { knopf('k1', 'Anleitung'); knopf('k2', 'Ihre Angaben'); knopf('k3', 'Ergebnis'); if (maklerModus) knopf('m3', 'Zurück zum Link'); }
+  if (k) { knopf('k1', 'Anleitung'); knopf('k2', 'Ihre Angaben'); knopf('k3', 'Ergebnis', selbst); if (maklerModus) knopf('m3', 'Zurück zum Link'); }
   else if (seite !== 'halt') { knopf('m1', 'Start'); knopf('m2', 'Objekt'); knopf('m3', 'Kundenlink', !linkFertig()); knopf('anl', 'Anleitung'); }
   $('menue').innerHTML = gibt.join('') + '<button type="button" data-imp>Impressum</button>';
   menue(false);
@@ -240,14 +242,19 @@ async function kopiere() {
 }
 $('kopieren').onclick = kopiere;
 /* Kundenseite im selben Fenster: klappt überall, auch wenn Makler und Kunde auf ein Handy schauen */
-$('ansicht').onclick = () => { ausLink = entpacke(packe(zeichneLink())); $('zumlink').hidden = false; geh('k1'); };
+$('ansicht').onclick = () => { ausLink = entpacke(packe(zeichneLink())); $('zumlink').hidden = false; startKunde(); geh('k1'); };
 $('zumlink').onclick = () => geh('m3');
 
 /* ---------- Kunde ---------- */
+function startKunde() { selbst = false; mieteK = ausLink.miete; $('kmiete').value = de(mieteK); zeichneSelbst(); }
+function zeichneSelbst() {
+  $('selbst').setAttribute('aria-pressed', selbst); $('selbsth').hidden = !selbst;
+  $('kmiete').disabled = $('zumergebnis').disabled = selbst;
+}
 let ekP = BASIS.ek; /* Eigenkapital genau in %, Betrag und Prozent zeigen beide diesen Wert */
 function werte() {
   const z = lese($('zve').value);
-  return {...BASIS, kfwz: werteAm(ausLink.am).kfwz, ...ANNAHMEN, ...ausLink, zve: Number.isFinite(z) ? Math.max(0, z) : 0,
+  return {...BASIS, kfwz: werteAm(ausLink.am).kfwz, ...ANNAHMEN, ...ausLink, miete: mieteK, zve: Number.isFinite(z) ? Math.max(0, z) : 0,
     verh: document.querySelector('input[name=verh]:checked').value === '1', ek: ekP};
 }
 const eine = n => n.toLocaleString('de-DE', {maximumFractionDigits: 1});
@@ -256,11 +263,12 @@ function stelleZve(n) { ende = reglerEnde(n); $('zver').value = zuStellung(n, en
 const fuelle = r => r.style.setProperty('--p', Math.max(0, Math.min(100, (r.value - r.min) / (r.max - r.min) * 100)) + '%');
 
 function zeichne() {
-  const o = ausLink, v = werte(), e = ergebnis(v), S = e.ist, r = S.rows[0];
+  const o = {...ausLink, miete: mieteK}, v = werte(), e = ergebnis(v), S = e.ist, r = S.rows[0];
   const land = S.bl[1];
   const termin = terminText(o), teil = S.monate < 12;
   $('objektzeile').innerHTML = reihen([['Kaufpreis', eur(o.kp), true], ['Wohnfläche', de(o.wf) + ' m²'], ['Miete oder erwartete Miete', eur(o.miete)], ['Bundesland', land], ['Übergabe', termin]]);
-  const leer = ohneMiete(o); $('vermieten').hidden = !leer; $('vermieten').innerHTML = leer ? `<b>${leer[0]}</b> ${leer[1]}` : '';
+  const leer = ohneMiete(o); $('vermieten').hidden = !leer; $('nullh').hidden = !leer || selbst;
+  for (const i of ['vermieten', 'nullh']) $(i).innerHTML = leer ? `<b>${leer[0]}</b> ${leer[1]}` : '';
   const grund = ohneQng(o, e.status); $('statushinweis').hidden = !grund;
   $('statushinweis').innerHTML = `<b>Für dieses Objekt gibt es keine QNG-Vorteile.</b> ${esc(grund)} Ihre Steuerersparnis rechnen wir trotzdem aus.`;
 
@@ -355,6 +363,7 @@ for (const f of [$('objekt'), $('angaben')]) f.addEventListener('submit', x => x
 $('angaben').addEventListener('input', x => {
   beruehrt = true;
   const id = x.target.id, n = lese(x.target.value), gut = Number.isFinite(n) ? Math.max(0, n) : 0;
+  if (id === 'kmiete') mieteK = Number.isFinite(n) ? Math.min(ZAHL.miete[1], gut) : ausLink.miete; /* leer: es gilt die Miete vom Makler */
   if (id === 'ekr') ekP = +$('ekr').value;
   if (id === 'ek') ekP = Math.min(100, gut);
   if (id === 'eke') ekP = Math.min(100, gut / letztes.e.ist.ges * 100);
@@ -363,9 +372,28 @@ $('angaben').addEventListener('input', x => {
   if (x.target.id.startsWith('zve')) $('zvehint').textContent = 'Pro Jahr. Steht in Ihrem Steuerbescheid.';
   zeichne();
 });
+$('kmiete').addEventListener('blur', () => { $('kmiete').value = de(mieteK); });
+$('selbst').onclick = () => { selbst = !selbst; zeichneSelbst(); zeichne(); zeichneMenue(); };
+if (ausLink) startKunde();
 $('zve').value = de(BASIS.zve); stelleZve(BASIS.zve);
 $('zve').addEventListener('blur', () => { const n = lese($('zve').value); $('zve').value = Number.isFinite(n) ? de(Math.max(0, n)) : '0'; zeichne(); });
-/* Erst nach dem Loslassen wächst das Ende, sonst liefe der Regler unter dem Finger davon */
+/* Ganz rechts festgehalten: Das Einkommen läuft weiter, bis man loslässt oder nach links zieht.
+   Der Knopf bleibt dabei unter dem Finger. Nach dem Loslassen rückt er zurück und hat rechts wieder Platz. */
+{
+  const R = $('zver'); let haelt = false, uhr = 0;
+  const schritt = () => {
+    if (!haelt || +R.value < STUFEN) return stopp();
+    ende = wachse(Math.max(ende, BASIS.zve)); $('zve').value = de(ende); beruehrt = true; zeichne();
+  };
+  const stopp = () => { clearInterval(uhr); uhr = 0; };
+  const los = () => { if (haelt && !uhr && +R.value === STUFEN) uhr = setInterval(schritt, 70); };
+  const an = () => { haelt = true; setTimeout(los, 150); }, aus = () => { haelt = false; stopp(); };
+  R.addEventListener('pointerdown', x => { if (x.pointerType !== 'touch') an(); });
+  R.addEventListener('touchstart', an, {passive: true});
+  R.addEventListener('input', los);
+  for (const t of ['pointerup', 'touchend', 'touchcancel', 'blur']) window.addEventListener(t, aus);
+  R.addEventListener('change', aus);
+}
 $('zver').addEventListener('change', () => { if (+$('zver').value === STUFEN || ende > 250000) { stelleZve(lese($('zve').value)); zeichne(); } });
 for (const i of ['ek', 'eke']) $(i).addEventListener('blur', () => setTimeout(zeichne));
 for (const r of document.getElementsByName('zeit')) r.onchange = () => { zeit = jahr = +r.value; zeichne(); };

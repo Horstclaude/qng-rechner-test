@@ -30,7 +30,7 @@ export function ohneQng(o, status) {
 
 export const SCHRITTE = [
   ['Das Objekt ist schon drin.', 'Kaufpreis, Miete und Übergabe hat Ihr Ansprechpartner eingetragen.'],
-  ['Sie geben Ihre Daten ein.', 'Einkommen, ledig oder verheiratet und Eigenkapital. Die Angaben bleiben auf Ihrem Gerät.'],
+  ['Sie geben Ihre Daten ein.', 'Einkommen, ledig oder verheiratet und Eigenkapital. Die Miete können Sie ändern. Die Angaben bleiben auf Ihrem Gerät.'],
   ['Der Rechner rechnet.', 'Er vergleicht Ihre Einkommensteuer ohne und mit dem Objekt.'],
   ['Ihr persönliches Ergebnis kommt heraus.', 'Sie sehen Ihre Ersparnis für 1, 5 und 10 Jahre und können das Ergebnis als PDF herunterladen.']
 ];

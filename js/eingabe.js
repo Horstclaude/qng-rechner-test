@@ -32,3 +32,5 @@ export const STUFEN = 1000;
 export function reglerEnde(n) { let e = 250000; while (n >= e && e < 1e300) e *= 2; return e; }
 export const zuStellung = (n, ende) => Math.round(Math.sqrt(Math.max(0, Math.min(1, n / ende))) * STUFEN);
 export const zuEinkommen = (s, ende) => { const schritt = ende / 250; return Math.round((s / STUFEN) ** 2 * ende / schritt) * schritt; };
+/* Hält man den Regler ganz rechts fest, läuft das Einkommen in runden Schritten weiter, verdoppelt etwa alle 3 Sekunden */
+export function wachse(n) { const schritt = 10 ** (Math.floor(Math.log10(n)) - 2); return Math.round((n + Math.max(schritt, n * .015)) / schritt) * schritt; }
